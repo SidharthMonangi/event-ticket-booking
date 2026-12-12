@@ -1,0 +1,10 @@
+// Models are added slice by slice, each driven by a failing test (User arrives with register).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
