@@ -1,10 +1,10 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../../src/app.js';
+import { buildTestApp } from '../support/build-test-app.js';
 
 describe('GET /api/health', () => {
   it('responds 200 with status ok', async () => {
-    const app = createApp({ corsOrigin: 'http://localhost:5173' });
+    const app = buildTestApp();
 
     const response = await request(app).get('/api/health');
 

@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
+import { notFoundHandler } from './shared/http/not-found-handler.js';
 
 export interface AppDependencies {
   corsOrigin: string;
@@ -21,11 +22,7 @@ export function createApp({ corsOrigin }: AppDependencies): Express {
     res.json({ status: 'ok' });
   });
 
-  app.use((req, res) => {
-    res.status(404).json({
-      error: { code: 'NOT_FOUND', message: `Route ${req.method} ${req.path} not found` },
-    });
-  });
+  app.use(notFoundHandler);
 
   return app;
 }
