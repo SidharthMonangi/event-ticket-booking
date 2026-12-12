@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
+import { errorHandler } from './shared/http/error-handler.js';
 import { notFoundHandler } from './shared/http/not-found-handler.js';
 
 export interface AppDependencies {
@@ -23,6 +24,7 @@ export function createApp({ corsOrigin }: AppDependencies): Express {
   });
 
   app.use(notFoundHandler);
+  app.use(errorHandler);
 
   return app;
 }
