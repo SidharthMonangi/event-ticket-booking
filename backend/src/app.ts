@@ -21,5 +21,11 @@ export function createApp({ corsOrigin }: AppDependencies): Express {
     res.json({ status: 'ok' });
   });
 
+  app.use((req, res) => {
+    res.status(404).json({
+      error: { code: 'NOT_FOUND', message: `Route ${req.method} ${req.path} not found` },
+    });
+  });
+
   return app;
 }
