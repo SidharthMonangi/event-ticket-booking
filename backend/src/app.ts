@@ -17,5 +17,9 @@ export function createApp({ corsOrigin }: AppDependencies): Express {
   app.use(cors({ origin: corsOrigin }));
   app.use(express.json());
 
+  app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok' });
+  });
+
   return app;
 }
