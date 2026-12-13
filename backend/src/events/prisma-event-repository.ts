@@ -16,17 +16,6 @@ export class PrismaEventRepository implements EventRepository {
     return this.prisma.event.findUnique({ where: { id } });
   }
 
-  async update(id: string, changes: EventChanges): Promise<Event> {
-    try {
-      return await this.prisma.event.update({ where: { id }, data: changes });
-    } catch (error) {
-      if (isUniqueConstraintViolation(error)) {
-        throw new ConflictError('Event code is already in use');
-      }
-      throw error;
-    }
-  }
-
   async findByEventCode(eventCode: string): Promise<Event | null> {
     return this.prisma.event.findUnique({ where: { eventCode } });
   }
@@ -39,10 +28,21 @@ export class PrismaEventRepository implements EventRepository {
   }
 
   async create(event: NewEvent): Promise<Event> {
+    return this.withUniqueEventCode(() => this.prisma.event.create({ data: event }));
+  }
+
+  async update(id: string, changes: EventChanges): Promise<Event> {
+    return this.withUniqueEventCode(() => this.prisma.event.update({ where: { id }, data: changes }));
+  }
+
+  /**
+   * The unique index on event_code is the real guarantee against concurrent writes that both
+   * passed the service's "code taken?" check; this turns its violation into a domain error.
+   */
+  private async withUniqueEventCode(write: () => Promise<Event>): Promise<Event> {
     try {
-      return await this.prisma.event.create({ data: event });
+      return await write();
     } catch (error) {
-      // The unique index is the real guarantee against concurrent creates with the same code.
       if (isUniqueConstraintViolation(error)) {
         throw new ConflictError('Event code is already in use');
       }
