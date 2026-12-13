@@ -1,12 +1,16 @@
 import type { ReactNode } from 'react';
+import { usePageTitle } from '../components/layout/use-page-title';
 
 /** The centred card shared by the sign-in and registration pages. */
-export function AuthCard({ title, subtitle, children, footer }: {
+export function AuthCard({ pageTitle, title, subtitle, children, footer }: {
+  /** The browser tab title, e.g. "Sign in"; the heading can be friendlier. */
+  pageTitle: string;
   title: string;
   subtitle: string;
   children: ReactNode;
   footer: ReactNode;
 }) {
+  usePageTitle(pageTitle);
   return (
     <main className="flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top,var(--color-brand-soft),transparent_60%)] px-4 py-12">
       <div className="w-full max-w-sm">

@@ -1,6 +1,8 @@
 import { Link } from 'react-router';
+import { usePageTitle } from '../components/layout/use-page-title';
 
 export function NotFoundPage() {
+  usePageTitle('Page not found');
   return (
     <div className="py-20 text-center">
       <p className="text-sm font-semibold text-brand">404</p>

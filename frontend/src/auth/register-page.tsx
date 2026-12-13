@@ -53,6 +53,7 @@ export function RegisterPage() {
 
   return (
     <AuthCard
+      pageTitle="Create account"
       title="Create your account"
       subtitle="Book tickets to concerts, conferences, sports and theatre."
       footer={

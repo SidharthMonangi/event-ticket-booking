@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
+import { usePageTitle } from './use-page-title';
 
 export function PageHeader({ title, description, actions }: {
   title: string;
   description?: string;
   actions?: ReactNode;
 }) {
+  usePageTitle(title);
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>

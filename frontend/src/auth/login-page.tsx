@@ -33,6 +33,7 @@ export function LoginPage() {
 
   return (
     <AuthCard
+      pageTitle="Sign in"
       title="Welcome back"
       subtitle="Sign in to browse events and manage your bookings."
       footer={
