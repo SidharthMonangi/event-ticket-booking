@@ -23,7 +23,8 @@ export class EventService {
     return this.events.create({ ...input, eventCode });
   }
 
+  /** Events that have not started yet, soonest first; sold-out events are included. */
   async listUpcoming(): Promise<Event[]> {
-    throw new Error('Not implemented');
+    return this.events.findStartingAfter(this.clock());
   }
 }
