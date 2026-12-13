@@ -61,4 +61,33 @@ describe('POST /api/events', () => {
     expect(response.body.error.code).toBe('FORBIDDEN');
     expect(await testPrisma.event.count()).toBe(0);
   });
+
+  it.each([
+    ['eventCode is too short', { eventCode: 'AB' }, 'eventCode'],
+    ['eventCode has a space', { eventCode: 'JAZZ 2030' }, 'eventCode'],
+    ['name is missing', { name: undefined }, 'name'],
+    ['name is blank', { name: '   ' }, 'name'],
+    ['venue is missing', { venue: undefined }, 'venue'],
+    ['category is unknown', { category: 'opera' }, 'category'],
+    ['dateTime is not a date', { dateTime: 'next friday' }, 'dateTime'],
+    ['dateTime has no time zone offset', { dateTime: '2030-06-01T19:00:00' }, 'dateTime'],
+    ['ticketPrice is not whole cents', { ticketPrice: 25.5 }, 'ticketPrice'],
+    ['ticketPrice is negative', { ticketPrice: -1 }, 'ticketPrice'],
+    ['ticketPrice is a string', { ticketPrice: '2500' }, 'ticketPrice'],
+    ['seatsAvailable is zero', { seatsAvailable: 0 }, 'seatsAvailable'],
+    ['seatsAvailable exceeds a 32-bit integer', { seatsAvailable: 2_147_483_648 }, 'seatsAvailable'],
+    ['an unknown field is sent', { id: 'chosen-by-client' }, 'id'],
+  ])('responds 400 VALIDATION_ERROR and stores nothing when %s', async (_case, override, path) => {
+    const response = await request(app)
+      .post('/api/events')
+      .set('Authorization', await bearerFor('ADMIN'))
+      .send({ ...jazzNight, ...override });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(response.body.error.details).toEqual(
+      expect.arrayContaining([expect.objectContaining({ path })]),
+    );
+    expect(await testPrisma.event.count()).toBe(0);
+  });
 });
