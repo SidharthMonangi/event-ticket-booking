@@ -24,8 +24,8 @@ export class EventService {
     return this.events.create({ ...input, eventCode });
   }
 
-  async update(_id: string, _input: UpdateEventInput): Promise<Event> {
-    throw new Error('Not implemented');
+  async update(id: string, input: UpdateEventInput): Promise<Event> {
+    return this.events.update(id, input);
   }
 
   /** Events that have not started yet, soonest first; sold-out events are included. */
