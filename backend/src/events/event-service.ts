@@ -38,8 +38,8 @@ export class EventService {
     return this.events.update(id, { ...input, eventCode });
   }
 
-  async delete(_id: string): Promise<void> {
-    throw new Error('Not implemented');
+  async delete(id: string): Promise<void> {
+    await this.events.delete(id);
   }
 
   private assertInFuture(dateTime: Date): void {
