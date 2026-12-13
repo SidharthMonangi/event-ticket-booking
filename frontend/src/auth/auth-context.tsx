@@ -25,9 +25,30 @@ interface AuthState {
 
 export const SESSION_KEY = 'event-booking.session';
 
+/** The stored session, if it is still usable; anything else is cleared so the user signs in again. */
 function loadSession(): Session | null {
   const raw = localStorage.getItem(SESSION_KEY);
-  return raw ? (JSON.parse(raw) as Session) : null;
+  if (!raw) return null;
+  try {
+    const session = JSON.parse(raw) as Session;
+    if (tokenExpiresAt(session.token) > Date.now()) return session;
+  } catch {
+    // Unreadable session or token: fall through and forget it.
+  }
+  localStorage.removeItem(SESSION_KEY);
+  return null;
+}
+
+/**
+ * When the JWT expires, in ms. The payload is only read, not verified: the server checks the
+ * signature on every request, and this just avoids starting a session that is already dead.
+ */
+function tokenExpiresAt(token: string): number {
+  const payload = token.split('.')[1];
+  if (!payload) throw new Error('Not a JWT');
+  const { exp } = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as { exp?: unknown };
+  if (typeof exp !== 'number') throw new Error('JWT has no exp');
+  return exp * 1000;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -49,7 +70,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user: session?.user ?? null,
     token: session?.token ?? null,
     login,
-    logout: () => {},
+    logout: () => {
+      localStorage.removeItem(SESSION_KEY);
+      setSession(null);
+    },
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
