@@ -17,7 +17,14 @@ export class PrismaEventRepository implements EventRepository {
   }
 
   async update(id: string, changes: EventChanges): Promise<Event> {
-    return this.prisma.event.update({ where: { id }, data: changes });
+    try {
+      return await this.prisma.event.update({ where: { id }, data: changes });
+    } catch (error) {
+      if (isUniqueConstraintViolation(error)) {
+        throw new ConflictError('Event code is already in use');
+      }
+      throw error;
+    }
   }
 
   async findByEventCode(eventCode: string): Promise<Event | null> {
