@@ -187,4 +187,30 @@ describe('BookingService.cancel', () => {
     expect(bookings.all()).toEqual([booking]);
     expect(await seatsLeft()).toBe(117);
   });
+
+  it('refuses a booking that is already cancelled, so seats are never returned twice', async () => {
+    const { service, booking, seatsLeft } = await setupWithBooking();
+    await service.cancel(USER_ID, booking.id);
+
+    const attempt = service.cancel(USER_ID, booking.id);
+
+    await expect(attempt).rejects.toBeInstanceOf(BusinessRuleError);
+    await expect(attempt).rejects.toThrow('This booking is already cancelled');
+    expect(await seatsLeft()).toBe(120);
+  });
+
+  it.each([
+    ['has started', '2027-01-01T11:00:00Z'],
+    ['starts right now', NOW.toISOString()],
+  ])('refuses once the event %s and changes nothing', async (_case, dateTime) => {
+    const { events, bookings, service, booking, event, seatsLeft } = await setupWithBooking();
+    events.save({ ...event, seatsAvailable: 117, dateTime: new Date(dateTime) });
+
+    const attempt = service.cancel(USER_ID, booking.id);
+
+    await expect(attempt).rejects.toBeInstanceOf(BusinessRuleError);
+    await expect(attempt).rejects.toThrow('This event has already started');
+    expect(bookings.all()).toEqual([booking]);
+    expect(await seatsLeft()).toBe(117);
+  });
 });
