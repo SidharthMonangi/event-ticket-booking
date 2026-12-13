@@ -13,9 +13,7 @@ export class EventService {
   ) {}
 
   async create(input: CreateEventInput): Promise<Event> {
-    if (input.dateTime.getTime() <= this.clock().getTime()) {
-      throw new BusinessRuleError('Event date and time must be in the future');
-    }
+    this.assertInFuture(input.dateTime);
 
     const eventCode = normalizeEventCode(input.eventCode);
     if (await this.events.findByEventCode(eventCode)) {
@@ -28,12 +26,22 @@ export class EventService {
     const existing = await this.events.findById(id);
     if (!existing) throw new NotFoundError('Event not found');
 
+    // Only a new date must be in the future, so a started event can still have typos fixed.
+    const dateChanged = input.dateTime.getTime() !== existing.dateTime.getTime();
+    if (dateChanged) this.assertInFuture(input.dateTime);
+
     const eventCode = normalizeEventCode(input.eventCode);
     const holder = await this.events.findByEventCode(eventCode);
     if (holder && holder.id !== id) {
       throw new ConflictError('Event code is already in use');
     }
     return this.events.update(id, { ...input, eventCode });
+  }
+
+  private assertInFuture(dateTime: Date): void {
+    if (dateTime.getTime() <= this.clock().getTime()) {
+      throw new BusinessRuleError('Event date and time must be in the future');
+    }
   }
 
   /** Events that have not started yet, soonest first; sold-out events are included. */
