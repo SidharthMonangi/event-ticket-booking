@@ -108,4 +108,12 @@ describe('AuthService.login', () => {
     await expect(attempt).rejects.toBeInstanceOf(AuthenticationError);
     await expect(attempt).rejects.toThrow('Invalid email or password');
   });
+
+  it('accepts the email in any letter case', async () => {
+    const { service } = await setupWithRegisteredUser();
+
+    const result = await service.login({ email: 'Asha@EXAMPLE.com', password: 'correct-horse' });
+
+    expect(result.user.email).toBe('asha@example.com');
+  });
 });
