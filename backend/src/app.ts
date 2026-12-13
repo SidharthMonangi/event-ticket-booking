@@ -3,6 +3,7 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { createAuthRouter } from './auth/auth-routes.js';
 import type { AuthService } from './auth/auth-service.js';
+import type { TokenService } from './auth/token-service.js';
 import { createEventRouter } from './events/event-routes.js';
 import type { EventService } from './events/event-service.js';
 import { errorHandler } from './shared/http/error-handler.js';
@@ -12,13 +13,19 @@ export interface AppDependencies {
   corsOrigin: string;
   authService: AuthService;
   eventService: EventService;
+  tokenService: TokenService;
 }
 
 /**
  * Builds the Express application without starting a server.
  * Tests drive it in-process with Supertest; server.ts supplies real dependencies and listens.
  */
-export function createApp({ corsOrigin, authService, eventService }: AppDependencies): Express {
+export function createApp({
+  corsOrigin,
+  authService,
+  eventService,
+  tokenService,
+}: AppDependencies): Express {
   const app = express();
 
   app.use(helmet());
@@ -29,7 +36,7 @@ export function createApp({ corsOrigin, authService, eventService }: AppDependen
     res.json({ status: 'ok' });
   });
   app.use('/api/auth', createAuthRouter(authService));
-  app.use('/api/events', createEventRouter(eventService));
+  app.use('/api/events', createEventRouter(eventService, tokenService));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

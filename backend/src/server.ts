@@ -13,13 +13,14 @@ import { createPrismaClient } from './shared/database/prisma-client.js';
 const env = loadEnv(process.env);
 const prisma = createPrismaClient(env.DATABASE_URL);
 
+const tokenService = new JwtTokenService(env.JWT_SECRET);
 const authService = new AuthService(
   new PrismaUserRepository(prisma),
   new BcryptPasswordHasher(),
-  new JwtTokenService(env.JWT_SECRET),
+  tokenService,
 );
 const eventService = new EventService(new PrismaEventRepository(prisma));
-const app = createApp({ corsOrigin: env.CORS_ORIGIN, authService, eventService });
+const app = createApp({ corsOrigin: env.CORS_ORIGIN, authService, eventService, tokenService });
 
 app.listen(env.PORT, () => {
   console.log(`API listening on http://localhost:${env.PORT}`);

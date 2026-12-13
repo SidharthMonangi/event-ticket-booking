@@ -16,14 +16,16 @@ export const TEST_JWT_SECRET = requireEnv('JWT_SECRET');
 
 /** Single place where tests assemble the app with real adapters against the test database. */
 export function buildTestApp(overrides: Partial<AppDependencies> = {}): Express {
+  const tokenService = new JwtTokenService(TEST_JWT_SECRET);
   const defaults: AppDependencies = {
     corsOrigin: 'http://localhost:5173',
     authService: new AuthService(
       new PrismaUserRepository(testPrisma),
       new BcryptPasswordHasher(TEST_BCRYPT_COST),
-      new JwtTokenService(TEST_JWT_SECRET),
+      tokenService,
     ),
     eventService: new EventService(new PrismaEventRepository(testPrisma)),
+    tokenService,
   };
   return createApp({ ...defaults, ...overrides });
 }
