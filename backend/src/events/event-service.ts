@@ -23,8 +23,7 @@ export class EventService {
   }
 
   async update(id: string, input: UpdateEventInput): Promise<Event> {
-    const existing = await this.events.findById(id);
-    if (!existing) throw new NotFoundError('Event not found');
+    const existing = await this.findExisting(id);
 
     // Only a new date must be in the future, so a started event can still have typos fixed.
     const dateChanged = input.dateTime.getTime() !== existing.dateTime.getTime();
@@ -39,8 +38,14 @@ export class EventService {
   }
 
   async delete(id: string): Promise<void> {
-    if (!(await this.events.findById(id))) throw new NotFoundError('Event not found');
+    await this.findExisting(id);
     await this.events.delete(id);
+  }
+
+  private async findExisting(id: string): Promise<Event> {
+    const event = await this.events.findById(id);
+    if (!event) throw new NotFoundError('Event not found');
+    return event;
   }
 
   private assertInFuture(dateTime: Date): void {
