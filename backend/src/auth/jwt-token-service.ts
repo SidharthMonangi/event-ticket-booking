@@ -1,6 +1,6 @@
-import { SignJWT } from 'jose';
+import { jwtVerify, SignJWT } from 'jose';
 import type { TokenClaims, TokenService } from './token-service.js';
-import type { User } from './user.js';
+import type { Role, User } from './user.js';
 
 /** Short-lived access tokens: a leaked token is useful for an hour at most. */
 const TOKEN_LIFETIME = '1h';
@@ -22,7 +22,8 @@ export class JwtTokenService implements TokenService {
       .sign(this.key);
   }
 
-  async verify(_token: string): Promise<TokenClaims> {
-    throw new Error('Not implemented');
+  async verify(token: string): Promise<TokenClaims> {
+    const { payload } = await jwtVerify(token, this.key);
+    return { userId: payload.sub as string, role: payload.role as Role };
   }
 }
