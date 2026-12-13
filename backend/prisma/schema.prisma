@@ -39,7 +39,7 @@ enum EventCategory {
 
 model Event {
   id             String        @id @default(uuid()) @db.Uuid
-  eventCode      String        @map("event_code")
+  eventCode      String        @unique @map("event_code")
   name           String
   venue          String
   category       EventCategory
