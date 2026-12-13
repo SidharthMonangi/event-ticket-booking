@@ -10,7 +10,7 @@ export class BookingService {
     private readonly clock: Clock = systemClock,
   ) {}
 
-  async book(_userId: string, _eventId: string, _tickets: number): Promise<Booking> {
-    throw new Error('Not implemented');
+  async book(userId: string, eventId: string, tickets: number): Promise<Booking> {
+    return this.bookings.bookSeats({ userId, eventId, tickets, bookedAt: this.clock() });
   }
 }
