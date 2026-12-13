@@ -1,4 +1,5 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
+import { apiRequest } from '../api/client';
 
 export type Role = 'USER' | 'ADMIN';
 
@@ -10,6 +11,11 @@ export interface User {
   createdAt: string;
 }
 
+interface Session {
+  token: string;
+  user: User;
+}
+
 interface AuthState {
   user: User | null;
   token: string | null;
@@ -17,13 +23,32 @@ interface AuthState {
   logout(): void;
 }
 
+const STORAGE_KEY = 'event-booking.session';
+
+function loadSession(): Session | null {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  return raw ? (JSON.parse(raw) as Session) : null;
+}
+
 const AuthContext = createContext<AuthState | null>(null);
 
+/** Holds the signed-in session and keeps it in localStorage so a reload stays signed in. */
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session | null>(loadSession);
+
+  const login = async (email: string, password: string) => {
+    const next = await apiRequest<Session>('/api/auth/login', {
+      method: 'POST',
+      body: { email, password },
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    setSession(next);
+  };
+
   const value: AuthState = {
-    user: null,
-    token: null,
-    login: async () => {},
+    user: session?.user ?? null,
+    token: session?.token ?? null,
+    login,
     logout: () => {},
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
