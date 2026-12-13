@@ -72,4 +72,19 @@ describe('app routes', () => {
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to events' })).toHaveAttribute('href', '/');
   });
+
+  it.each([
+    [null, '/login', 'Sign in · Event Ticket Booking'],
+    [null, '/register', 'Create account · Event Ticket Booking'],
+    ['USER', '/', 'Upcoming events · Event Ticket Booking'],
+    ['USER', '/bookings', 'My bookings · Event Ticket Booking'],
+    ['ADMIN', '/admin', 'Manage events · Event Ticket Booking'],
+    ['USER', '/no/such/page', 'Page not found · Event Ticket Booking'],
+  ] as const)('as %s, titles the browser tab for %s', (role, path, title) => {
+    if (role) signInAs(role);
+
+    renderRoutes(appRoutes, path);
+
+    expect(document.title).toBe(title);
+  });
 });
