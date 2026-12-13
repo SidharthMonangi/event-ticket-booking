@@ -19,11 +19,12 @@ export class JwtTokenService implements TokenService {
   }
 
   async issue(user: Pick<User, 'id' | 'role'>): Promise<string> {
+    const issuedAt = this.clock();
     return new SignJWT({ role: user.role })
       .setProtectedHeader({ alg: 'HS256' })
       .setSubject(user.id)
-      .setIssuedAt(this.clock())
-      .setExpirationTime(new Date(this.clock().getTime() + TOKEN_LIFETIME_MS))
+      .setIssuedAt(issuedAt)
+      .setExpirationTime(new Date(issuedAt.getTime() + TOKEN_LIFETIME_MS))
       .sign(this.key);
   }
 
