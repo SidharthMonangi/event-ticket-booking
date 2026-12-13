@@ -1,9 +1,8 @@
 import type { PrismaClient } from '../generated/prisma/client.js';
+import { isUuid } from '../shared/database/uuid.js';
 import { BusinessRuleError } from '../shared/errors.js';
 import type { Booking, BookingRequest, BookingWithEvent } from './booking.js';
 import type { BookingRepository } from './booking-repository.js';
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The event columns a booking is listed with (BookingEventSummary). */
 const EVENT_SUMMARY = {
@@ -42,8 +41,7 @@ export class PrismaBookingRepository implements BookingRepository {
   }
 
   async findById(id: string): Promise<BookingWithEvent | null> {
-    // The id column is a Postgres uuid, which refuses other strings; such an id names no booking.
-    if (!UUID.test(id)) return null;
+    if (!isUuid(id)) return null;
     return this.prisma.booking.findUnique({
       where: { id },
       include: { event: { select: EVENT_SUMMARY } },
