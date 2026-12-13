@@ -12,4 +12,9 @@ export class EventController {
     const event = await this.eventService.create(input);
     res.status(201).json({ event });
   };
+
+  listUpcoming = async (_req: Request, res: Response): Promise<void> => {
+    const events = await this.eventService.listUpcoming();
+    res.json({ events });
+  };
 }
