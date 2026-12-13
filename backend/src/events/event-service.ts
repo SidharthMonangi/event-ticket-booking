@@ -1,5 +1,5 @@
 import { systemClock, type Clock } from '../shared/clock.js';
-import { BusinessRuleError, ConflictError } from '../shared/errors.js';
+import { BusinessRuleError, ConflictError, NotFoundError } from '../shared/errors.js';
 import type { Event, EventChanges, NewEvent } from './event.js';
 import type { EventRepository } from './event-repository.js';
 
@@ -25,6 +25,9 @@ export class EventService {
   }
 
   async update(id: string, input: UpdateEventInput): Promise<Event> {
+    const existing = await this.events.findById(id);
+    if (!existing) throw new NotFoundError('Event not found');
+
     return this.events.update(id, input);
   }
 
