@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { createApp } from './app.js';
 import { AuthService } from './auth/auth-service.js';
 import { BcryptPasswordHasher } from './auth/bcrypt-password-hasher.js';
+import { JwtTokenService } from './auth/jwt-token-service.js';
 import { PrismaUserRepository } from './auth/prisma-user-repository.js';
 import { loadEnv } from './config/env.js';
 import { createPrismaClient } from './shared/database/prisma-client.js';
@@ -10,7 +11,11 @@ import { createPrismaClient } from './shared/database/prisma-client.js';
 const env = loadEnv(process.env);
 const prisma = createPrismaClient(env.DATABASE_URL);
 
-const authService = new AuthService(new PrismaUserRepository(prisma), new BcryptPasswordHasher());
+const authService = new AuthService(
+  new PrismaUserRepository(prisma),
+  new BcryptPasswordHasher(),
+  new JwtTokenService(env.JWT_SECRET),
+);
 const app = createApp({ corsOrigin: env.CORS_ORIGIN, authService });
 
 app.listen(env.PORT, () => {

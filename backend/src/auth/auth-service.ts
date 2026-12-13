@@ -1,5 +1,6 @@
 import { ConflictError } from '../shared/errors.js';
 import type { PasswordHasher } from './password-hasher.js';
+import type { TokenService } from './token-service.js';
 import type { PublicUser } from './user.js';
 import type { UserRepository } from './user-repository.js';
 
@@ -9,10 +10,21 @@ export interface RegisterInput {
   password: string;
 }
 
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export interface LoginResult {
+  token: string;
+  user: PublicUser;
+}
+
 export class AuthService {
   constructor(
     private readonly users: UserRepository,
     private readonly passwordHasher: PasswordHasher,
+    private readonly tokenService: TokenService,
   ) {}
 
   async register(input: RegisterInput): Promise<PublicUser> {
@@ -29,5 +41,9 @@ export class AuthService {
     });
     const { passwordHash: _passwordHash, ...publicUser } = user;
     return publicUser;
+  }
+
+  async login(_input: LoginInput): Promise<LoginResult> {
+    throw new Error('Not implemented');
   }
 }

@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { FakePasswordHasher } from '../../test/support/fakes/fake-password-hasher.js';
+import { FakeTokenService } from '../../test/support/fakes/fake-token-service.js';
 import { InMemoryUserRepository } from '../../test/support/fakes/in-memory-user-repository.js';
 import { ConflictError } from '../shared/errors.js';
 import { AuthService } from './auth-service.js';
 
 function setup() {
   const users = new InMemoryUserRepository();
-  const service = new AuthService(users, new FakePasswordHasher());
-  return { users, service };
+  const passwordHasher = new FakePasswordHasher();
+  const service = new AuthService(users, passwordHasher, new FakeTokenService());
+  return { users, passwordHasher, service };
 }
 
 const registration = { name: 'Asha Rao', email: 'asha@example.com', password: 'correct-horse' };
@@ -60,5 +62,28 @@ describe('AuthService.register', () => {
     await expect(secondAttempt).rejects.toBeInstanceOf(ConflictError);
     await expect(secondAttempt).rejects.toThrow('Email is already registered');
     expect(users.all()).toHaveLength(1);
+  });
+});
+
+describe('AuthService.login', () => {
+  async function setupWithRegisteredUser() {
+    const context = setup();
+    await context.service.register(registration);
+    return context;
+  }
+
+  it('returns a token for the user and the user without the password hash, for valid credentials', async () => {
+    const { service } = await setupWithRegisteredUser();
+
+    const result = await service.login({ email: 'asha@example.com', password: 'correct-horse' });
+
+    expect(result.user).toEqual({
+      id: expect.any(String),
+      name: 'Asha Rao',
+      email: 'asha@example.com',
+      role: 'USER',
+      createdAt: expect.any(Date),
+    });
+    expect(result.token).toBe(`token-for:${result.user.id}:USER`);
   });
 });

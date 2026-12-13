@@ -11,4 +11,8 @@ export class BcryptPasswordHasher implements PasswordHasher {
   async hash(plainPassword: string): Promise<string> {
     return bcrypt.hash(plainPassword, this.costFactor);
   }
+
+  async verify(_plainPassword: string, _passwordHash: string): Promise<boolean> {
+    throw new Error('Not implemented');
+  }
 }
