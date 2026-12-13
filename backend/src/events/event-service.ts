@@ -1,5 +1,5 @@
 import { systemClock, type Clock } from '../shared/clock.js';
-import { ConflictError } from '../shared/errors.js';
+import { BusinessRuleError, ConflictError } from '../shared/errors.js';
 import type { Event, NewEvent } from './event.js';
 import type { EventRepository } from './event-repository.js';
 
@@ -12,6 +12,10 @@ export class EventService {
   ) {}
 
   async create(input: CreateEventInput): Promise<Event> {
+    if (input.dateTime.getTime() <= this.clock().getTime()) {
+      throw new BusinessRuleError('Event date and time must be in the future');
+    }
+
     const eventCode = input.eventCode.trim().toUpperCase();
     if (await this.events.findByEventCode(eventCode)) {
       throw new ConflictError('Event code is already in use');
