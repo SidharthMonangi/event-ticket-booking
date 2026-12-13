@@ -12,7 +12,7 @@ export class BcryptPasswordHasher implements PasswordHasher {
     return bcrypt.hash(plainPassword, this.costFactor);
   }
 
-  async verify(_plainPassword: string, _passwordHash: string): Promise<boolean> {
-    throw new Error('Not implemented');
+  async verify(plainPassword: string, passwordHash: string): Promise<boolean> {
+    return bcrypt.compare(plainPassword, passwordHash);
   }
 }

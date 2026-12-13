@@ -7,6 +7,7 @@ export function createAuthRouter(authService: AuthService): Router {
   const router = Router();
 
   router.post('/register', controller.register);
+  router.post('/login', controller.login);
 
   return router;
 }
