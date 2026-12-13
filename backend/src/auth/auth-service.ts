@@ -1,8 +1,11 @@
-import { ConflictError } from '../shared/errors.js';
+import { AuthenticationError, ConflictError } from '../shared/errors.js';
 import type { PasswordHasher } from './password-hasher.js';
 import type { TokenService } from './token-service.js';
 import { toPublicUser, type PublicUser } from './user.js';
 import type { UserRepository } from './user-repository.js';
+
+/** One message for every credential failure, so responses never reveal whether an email exists. */
+const INVALID_CREDENTIALS = 'Invalid email or password';
 
 export interface RegisterInput {
   name: string;
@@ -44,9 +47,21 @@ export class AuthService {
 
   async login(input: LoginInput): Promise<LoginResult> {
     const user = await this.users.findByEmail(input.email);
-    if (!user) throw new Error('Unknown email');
+    if (!user) {
+      // Spend the same hashing time as a real check so timing cannot reveal unknown emails.
+      await this.passwordHasher.verify(input.password, await this.dummyPasswordHash());
+      throw new AuthenticationError(INVALID_CREDENTIALS);
+    }
 
     const token = await this.tokenService.issue(user);
     return { token, user: toPublicUser(user) };
+  }
+
+  private dummyHash?: Promise<string>;
+
+  /** Hashed once, lazily, with the same hasher as real passwords so the cost matches. */
+  private dummyPasswordHash(): Promise<string> {
+    this.dummyHash ??= this.passwordHasher.hash('timing-equaliser-not-a-real-password');
+    return this.dummyHash;
   }
 }
