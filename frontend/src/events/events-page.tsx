@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router';
 import { useApiQuery } from '../api/use-api-query';
+import { BookButton } from '../bookings/book-button';
 import { PageHeader } from '../components/layout/page-header';
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/states';
 import { EventCard } from './event-card';
@@ -40,7 +41,7 @@ function EventResults({ events, filtering }: { events: EventSummary[]; filtering
       {events.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((event) => (
-            <EventCard key={event.id} event={event} />
+            <EventCard key={event.id} event={event} actions={<BookButton event={event} onBook={() => {}} />} />
           ))}
         </div>
       )}
