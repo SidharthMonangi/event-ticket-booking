@@ -52,6 +52,9 @@ export class AuthService {
       await this.passwordHasher.verify(input.password, await this.dummyPasswordHash());
       throw new AuthenticationError(INVALID_CREDENTIALS);
     }
+    if (!(await this.passwordHasher.verify(input.password, user.passwordHash))) {
+      throw new AuthenticationError(INVALID_CREDENTIALS);
+    }
 
     const token = await this.tokenService.issue(user);
     return { token, user: toPublicUser(user) };
