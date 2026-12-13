@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ApiError, apiRequest } from '../api/client';
+import { ApiError, apiRequest, errorMessage } from '../api/client';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { TextField } from '../components/ui/text-field';
@@ -47,7 +47,7 @@ export function RegisterPage() {
     } else if (caught instanceof ApiError && caught.code === 'CONFLICT') {
       setFieldErrors({ email: caught.message });
     } else {
-      setError(caught instanceof ApiError ? caught.message : 'Something went wrong. Please try again.');
+      setError(errorMessage(caught));
     }
   }
 

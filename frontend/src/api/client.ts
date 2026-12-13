@@ -25,6 +25,11 @@ export class ApiError extends Error {
   }
 }
 
+/** A message fit to show the user for anything a call might throw. */
+export function errorMessage(caught: unknown): string {
+  return caught instanceof ApiError ? caught.message : 'Something went wrong. Please try again.';
+}
+
 /** Calls the backend's JSON API. Paths are relative (/api/...); see the Vite dev proxy. */
 export async function apiRequest<T = unknown>(
   path: string,

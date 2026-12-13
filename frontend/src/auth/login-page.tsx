@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { ApiError } from '../api/client';
+import { errorMessage } from '../api/client';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { TextField } from '../components/ui/text-field';
@@ -26,7 +26,7 @@ export function LoginPage() {
       await login(email, password);
       navigate(from, { replace: true });
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : 'Something went wrong. Please try again.');
+      setError(errorMessage(caught));
       setSubmitting(false);
     }
   }
