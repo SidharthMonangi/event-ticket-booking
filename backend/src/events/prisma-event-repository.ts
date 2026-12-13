@@ -35,8 +35,8 @@ export class PrismaEventRepository implements EventRepository {
     return this.withUniqueEventCode(() => this.prisma.event.update({ where: { id }, data: changes }));
   }
 
-  async delete(_id: string): Promise<void> {
-    throw new Error('Not implemented');
+  async delete(id: string): Promise<void> {
+    await this.prisma.event.delete({ where: { id } });
   }
 
   /**

@@ -19,6 +19,11 @@ export class EventController {
     res.json({ event });
   };
 
+  delete = async (req: Request, res: Response): Promise<void> => {
+    await this.eventService.delete(String(req.params.id));
+    res.status(204).end();
+  };
+
   listUpcoming = async (_req: Request, res: Response): Promise<void> => {
     const events = await this.eventService.listUpcoming();
     res.json({ events });
