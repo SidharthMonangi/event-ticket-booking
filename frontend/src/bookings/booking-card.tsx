@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { formatEventDate, formatPrice } from '../events/format';
+import { ticketCount } from './booking-format';
 import type { BookingStatus, MyBooking } from './bookings-api';
 
 const STATUS: Record<BookingStatus, { label: string; className: string }> = {
@@ -36,7 +37,7 @@ export function BookingCard({ booking, actions }: { booking: MyBooking; actions?
         <dl className="flex gap-5 text-sm">
           <div>
             <dt className="text-xs text-ink-muted">Tickets</dt>
-            <dd className="font-medium text-ink">{booking.tickets === 1 ? '1 ticket' : `${booking.tickets} tickets`}</dd>
+            <dd className="font-medium text-ink">{ticketCount(booking.tickets)}</dd>
           </div>
           <div>
             <dt className="text-xs text-ink-muted">Total paid</dt>

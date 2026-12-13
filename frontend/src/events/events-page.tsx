@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import { useApiQuery } from '../api/use-api-query';
 import { BookButton } from '../bookings/book-button';
 import { BookDialog } from '../bookings/book-dialog';
+import { ticketCount } from '../bookings/booking-format';
 import { PageHeader } from '../components/layout/page-header';
 import { Notice } from '../components/ui/notice';
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/states';
@@ -19,7 +20,7 @@ export function EventsPage() {
 
   function booked(event: EventSummary, tickets: number) {
     setBooking(null);
-    setNotice(`Booked ${tickets === 1 ? '1 ticket' : `${tickets} tickets`} for ${event.name}.`);
+    setNotice(`Booked ${ticketCount(tickets)} for ${event.name}.`);
     query.refresh();
   }
 
