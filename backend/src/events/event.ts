@@ -1,0 +1,19 @@
+export const EVENT_CATEGORIES = ['concert', 'conference', 'sports', 'theatre'] as const;
+export type EventCategory = (typeof EVENT_CATEGORIES)[number];
+
+/** A ticketed event. Money is integer cents (ticketPrice) to avoid floating-point rounding. */
+export interface Event {
+  id: string;
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  /** A UTC instant; clients format it in the viewer's time zone. */
+  dateTime: Date;
+  /** Price of one ticket in cents. */
+  ticketPrice: number;
+  seatsAvailable: number;
+}
+
+/** Fields an admin supplies to create an event; the store assigns the id. */
+export type NewEvent = Omit<Event, 'id'>;

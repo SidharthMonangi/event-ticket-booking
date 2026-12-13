@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+import { InMemoryEventRepository } from '../../test/support/fakes/in-memory-event-repository.js';
+import { EventService, type CreateEventInput } from './event-service.js';
+
+function setup() {
+  const events = new InMemoryEventRepository();
+  const service = new EventService(events);
+  return { events, service };
+}
+
+const jazzNight: CreateEventInput = {
+  eventCode: 'JAZZ-2027',
+  name: 'Jazz Night',
+  venue: 'Blue Note Hall',
+  category: 'concert',
+  dateTime: new Date('2027-06-01T19:00:00Z'),
+  ticketPrice: 2500,
+  seatsAvailable: 120,
+};
+
+describe('EventService.create', () => {
+  it('stores the event and returns it with an id', async () => {
+    const { events, service } = setup();
+
+    const event = await service.create(jazzNight);
+
+    expect(event).toEqual({ ...jazzNight, id: expect.any(String) });
+    expect(events.all()).toEqual([event]);
+  });
+});
