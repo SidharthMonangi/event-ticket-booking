@@ -1,10 +1,10 @@
 import type { RouteObject } from 'react-router';
+import { AdminEventsPage } from './admin/admin-events-page';
 import { LoginPage } from './auth/login-page';
 import { RegisterPage } from './auth/register-page';
 import { RedirectIfSignedIn, RequireAdmin, RequireAuth } from './auth/route-guards';
 import { MyBookingsPage } from './bookings/my-bookings-page';
 import { AppShell } from './components/layout/app-shell';
-import { PageHeader } from './components/layout/page-header';
 import { EventsPage } from './events/events-page';
 import { NotFoundPage } from './pages/not-found-page';
 
@@ -31,7 +31,7 @@ export const appRoutes: RouteObject[] = [
           { path: '/bookings', element: <MyBookingsPage /> },
           {
             element: <RequireAdmin />,
-            children: [{ path: '/admin', element: <PageHeader title="Manage events" /> }],
+            children: [{ path: '/admin', element: <AdminEventsPage /> }],
           },
           { path: '*', element: <NotFoundPage /> },
         ],
