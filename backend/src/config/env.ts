@@ -5,6 +5,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   DATABASE_URL: z.string().startsWith('postgresql://'),
   CORS_ORIGIN: z.url(),
+  // HS256 signs with a 256-bit HMAC, so the secret must be at least 32 bytes to be full strength.
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
 });
 
 export type Env = z.infer<typeof envSchema>;
