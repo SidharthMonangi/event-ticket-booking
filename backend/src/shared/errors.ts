@@ -18,6 +18,12 @@ export class AuthenticationError extends DomainError {}
 /** The caller is known but not allowed to do this, e.g. a non-admin creating events (HTTP 403). */
 export class ForbiddenError extends DomainError {}
 
+/**
+ * A well-formed request that the current state does not allow, e.g. booking a past event or
+ * creating an event dated in the past (HTTP 422).
+ */
+export class BusinessRuleError extends DomainError {}
+
 /** One problem with one input field; `path` is dot-separated, e.g. "email". */
 export interface ValidationIssue {
   path: string;

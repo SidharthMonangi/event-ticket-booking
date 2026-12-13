@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { InMemoryEventRepository } from '../../test/support/fakes/in-memory-event-repository.js';
-import { ConflictError } from '../shared/errors.js';
+import { BusinessRuleError, ConflictError } from '../shared/errors.js';
 import { EventService, type CreateEventInput } from './event-service.js';
+
+const NOW = new Date('2027-01-01T12:00:00Z');
 
 function setup() {
   const events = new InMemoryEventRepository();
-  const service = new EventService(events);
+  const service = new EventService(events, () => NOW);
   return { events, service };
 }
 
@@ -46,5 +48,26 @@ describe('EventService.create', () => {
     await expect(duplicate).rejects.toBeInstanceOf(ConflictError);
     await expect(duplicate).rejects.toThrow('Event code is already in use');
     expect(events.all()).toHaveLength(1);
+  });
+
+  it.each([
+    ['in the past', '2026-12-31T12:00:00Z'],
+    ['exactly now', '2027-01-01T12:00:00Z'],
+  ])('rejects a date and time %s with BusinessRuleError', async (_case, iso) => {
+    const { events, service } = setup();
+
+    const attempt = service.create({ ...jazzNight, dateTime: new Date(iso) });
+
+    await expect(attempt).rejects.toBeInstanceOf(BusinessRuleError);
+    await expect(attempt).rejects.toThrow('Event date and time must be in the future');
+    expect(events.all()).toHaveLength(0);
+  });
+
+  it('accepts a date and time one second from now', async () => {
+    const { service } = setup();
+
+    const event = await service.create({ ...jazzNight, dateTime: new Date('2027-01-01T12:00:01Z') });
+
+    expect(event.dateTime).toEqual(new Date('2027-01-01T12:00:01Z'));
   });
 });
