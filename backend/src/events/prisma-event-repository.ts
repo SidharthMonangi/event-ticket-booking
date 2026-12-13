@@ -8,12 +8,12 @@ import type { EventRepository } from './event-repository.js';
 export class PrismaEventRepository implements EventRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async findById(_id: string): Promise<Event | null> {
-    throw new Error('Not implemented');
+  async findById(id: string): Promise<Event | null> {
+    return this.prisma.event.findUnique({ where: { id } });
   }
 
-  async update(_id: string, _changes: EventChanges): Promise<Event> {
-    throw new Error('Not implemented');
+  async update(id: string, changes: EventChanges): Promise<Event> {
+    return this.prisma.event.update({ where: { id }, data: changes });
   }
 
   async findByEventCode(eventCode: string): Promise<Event | null> {

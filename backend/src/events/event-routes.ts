@@ -13,6 +13,7 @@ export function createEventRouter(eventService: EventService, tokenService: Toke
   router.use(authenticate(tokenService));
   router.get('/', controller.listUpcoming);
   router.post('/', requireRole('ADMIN'), controller.create);
+  router.put('/:id', requireRole('ADMIN'), controller.update);
 
   return router;
 }

@@ -28,3 +28,9 @@ export const createEventSchema = z.strictObject({
     .min(1, 'Seats available must be at least 1')
     .max(MAX_INT32, 'Seats available is too large'),
 });
+
+/**
+ * PUT replaces every editable field. Seats are not editable here (they change through bookings
+ * and add-seats), so sending seatsAvailable is an unknown field and rejected.
+ */
+export const updateEventSchema = createEventSchema.omit({ seatsAvailable: true });
