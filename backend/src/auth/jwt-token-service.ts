@@ -2,14 +2,16 @@ import { jwtVerify, SignJWT, type JWTPayload } from 'jose';
 import { systemClock, type Clock } from '../shared/clock.js';
 import { AuthenticationError } from '../shared/errors.js';
 import type { TokenClaims, TokenService } from './token-service.js';
-import type { Role, User } from './user.js';
-
-function isRole(value: unknown): value is Role {
-  return value === 'USER' || value === 'ADMIN';
-}
+import { isRole, type User } from './user.js';
 
 /** Short-lived access tokens: a leaked token is useful for an hour at most. */
 const TOKEN_LIFETIME_MS = 60 * 60 * 1000;
+
+/** The only algorithm accepted on verify, so a token cannot choose a weaker one. */
+const ALGORITHM = 'HS256';
+
+/** One message for every bad token, so callers learn nothing about why it was refused. */
+const INVALID_TOKEN = 'Invalid or expired token';
 
 /** Issues HS256-signed JWTs whose subject is the user id, with the role as a claim. */
 export class JwtTokenService implements TokenService {
@@ -25,7 +27,7 @@ export class JwtTokenService implements TokenService {
   async issue(user: Pick<User, 'id' | 'role'>): Promise<string> {
     const issuedAt = this.clock();
     return new SignJWT({ role: user.role })
-      .setProtectedHeader({ alg: 'HS256' })
+      .setProtectedHeader({ alg: ALGORITHM })
       .setSubject(user.id)
       .setIssuedAt(issuedAt)
       .setExpirationTime(new Date(issuedAt.getTime() + TOKEN_LIFETIME_MS))
@@ -36,16 +38,16 @@ export class JwtTokenService implements TokenService {
     let payload: JWTPayload;
     try {
       ({ payload } = await jwtVerify(token, this.key, {
-        algorithms: ['HS256'],
+        algorithms: [ALGORITHM],
         currentDate: this.clock(),
       }));
     } catch {
-      throw new AuthenticationError('Invalid or expired token');
+      throw new AuthenticationError(INVALID_TOKEN);
     }
 
     const { sub, role } = payload;
     if (typeof sub !== 'string' || !sub || !isRole(role)) {
-      throw new AuthenticationError('Invalid or expired token');
+      throw new AuthenticationError(INVALID_TOKEN);
     }
     return { userId: sub, role };
   }

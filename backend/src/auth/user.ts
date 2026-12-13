@@ -1,5 +1,9 @@
 export type Role = 'USER' | 'ADMIN';
 
+export function isRole(value: unknown): value is Role {
+  return value === 'USER' || value === 'ADMIN';
+}
+
 export interface User {
   id: string;
   name: string;
