@@ -149,3 +149,22 @@ describe('BookingService.listMine', () => {
     expect(await service.listMine(USER_ID)).toEqual([]);
   });
 });
+
+describe('BookingService.cancel', () => {
+  async function setupWithBooking() {
+    const context = await setup();
+    const booking = await context.service.book(USER_ID, context.event.id, 3);
+    return { ...context, booking };
+  }
+
+  it('marks the owner\'s booking cancelled and returns its tickets to the event', async () => {
+    const { bookings, service, booking, seatsLeft } = await setupWithBooking();
+    expect(await seatsLeft()).toBe(117);
+
+    const cancelled = await service.cancel(USER_ID, booking.id);
+
+    expect(cancelled).toEqual({ ...booking, status: 'CANCELLED' });
+    expect(bookings.all()).toEqual([cancelled]);
+    expect(await seatsLeft()).toBe(120);
+  });
+});

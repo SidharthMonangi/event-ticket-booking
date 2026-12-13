@@ -34,18 +34,37 @@ export class InMemoryBookingRepository implements BookingRepository {
     return booking;
   }
 
+  async findById(id: string): Promise<BookingWithEvent | null> {
+    const booking = this.bookingsById.get(id);
+    return booking ? this.withEvent(booking) : null;
+  }
+
+  async cancel(id: string): Promise<Booking> {
+    const booking = this.bookingsById.get(id);
+    if (!booking || booking.status !== 'CONFIRMED') {
+      throw new BusinessRuleError('This booking is already cancelled');
+    }
+    const event = await this.events.findById(booking.eventId);
+    if (!event) throw new Error(`Fake has no event ${booking.eventId}`);
+    this.events.save({ ...event, seatsAvailable: event.seatsAvailable + booking.tickets });
+
+    const cancelled: Booking = { ...booking, status: 'CANCELLED' };
+    this.bookingsById.set(id, cancelled);
+    return cancelled;
+  }
+
   async findByUser(userId: string): Promise<BookingWithEvent[]> {
     const mine = this.all()
       .filter((booking) => booking.userId === userId)
       .sort((a, b) => b.bookedAt.getTime() - a.bookedAt.getTime());
-    return Promise.all(
-      mine.map(async (booking) => {
-        const event = await this.events.findById(booking.eventId);
-        if (!event) throw new Error(`Fake has no event ${booking.eventId}`);
-        const { id, eventCode, name, venue, category, dateTime } = event;
-        return { ...booking, event: { id, eventCode, name, venue, category, dateTime } };
-      }),
-    );
+    return Promise.all(mine.map((booking) => this.withEvent(booking)));
+  }
+
+  private async withEvent(booking: Booking): Promise<BookingWithEvent> {
+    const event = await this.events.findById(booking.eventId);
+    if (!event) throw new Error(`Fake has no event ${booking.eventId}`);
+    const { id, eventCode, name, venue, category, dateTime } = event;
+    return { ...booking, event: { id, eventCode, name, venue, category, dateTime } };
   }
 
   /** Test helper: overwrite a stored booking, e.g. to mark it cancelled. */

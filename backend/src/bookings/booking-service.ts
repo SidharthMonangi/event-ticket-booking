@@ -27,6 +27,10 @@ export class BookingService {
     return this.bookings.bookSeats({ userId, eventId, tickets, bookedAt: now });
   }
 
+  async cancel(_userId: string, _bookingId: string): Promise<Booking> {
+    throw new Error('Not implemented');
+  }
+
   /** The user's bookings, newest first; cancellable uses the same rule as cancel itself. */
   async listMine(userId: string): Promise<MyBooking[]> {
     const now = this.clock();
