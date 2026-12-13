@@ -1,7 +1,7 @@
 import { ConflictError } from '../shared/errors.js';
 import type { PasswordHasher } from './password-hasher.js';
 import type { TokenService } from './token-service.js';
-import type { PublicUser } from './user.js';
+import { toPublicUser, type PublicUser } from './user.js';
 import type { UserRepository } from './user-repository.js';
 
 export interface RegisterInput {
@@ -39,8 +39,7 @@ export class AuthService {
       passwordHash: await this.passwordHasher.hash(input.password),
       role: 'USER',
     });
-    const { passwordHash: _passwordHash, ...publicUser } = user;
-    return publicUser;
+    return toPublicUser(user);
   }
 
   async login(input: LoginInput): Promise<LoginResult> {
@@ -48,7 +47,6 @@ export class AuthService {
     if (!user) throw new Error('Unknown email');
 
     const token = await this.tokenService.issue(user);
-    const { passwordHash: _passwordHash, ...publicUser } = user;
-    return { token, user: publicUser };
+    return { token, user: toPublicUser(user) };
   }
 }

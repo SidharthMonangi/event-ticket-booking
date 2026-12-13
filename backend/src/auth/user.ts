@@ -12,5 +12,10 @@ export interface User {
 /** What the API may expose about a user: everything except the password hash. */
 export type PublicUser = Omit<User, 'passwordHash'>;
 
+/** The one place a user is stripped of its password hash before leaving the service layer. */
+export function toPublicUser({ passwordHash: _passwordHash, ...publicUser }: User): PublicUser {
+  return publicUser;
+}
+
 /** Fields the caller supplies when persisting a user; the store assigns id and createdAt. */
 export type NewUser = Omit<User, 'id' | 'createdAt'>;
