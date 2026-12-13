@@ -31,6 +31,9 @@ export class BookingService {
     const booking = await this.bookings.findById(bookingId);
     if (!booking) throw new NotFoundError('Booking not found');
     if (booking.userId !== userId) throw new ForbiddenError('You can only cancel your own bookings');
+    if (booking.event.dateTime.getTime() <= this.clock().getTime()) {
+      throw new BusinessRuleError('This event has already started');
+    }
     return this.bookings.cancel(bookingId);
   }
 
