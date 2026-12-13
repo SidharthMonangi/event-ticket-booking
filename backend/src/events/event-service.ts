@@ -38,6 +38,10 @@ export class EventService {
     return this.events.update(id, { ...input, eventCode });
   }
 
+  async delete(_id: string): Promise<void> {
+    throw new Error('Not implemented');
+  }
+
   private assertInFuture(dateTime: Date): void {
     if (dateTime.getTime() <= this.clock().getTime()) {
       throw new BusinessRuleError('Event date and time must be in the future');

@@ -35,6 +35,10 @@ export class PrismaEventRepository implements EventRepository {
     return this.withUniqueEventCode(() => this.prisma.event.update({ where: { id }, data: changes }));
   }
 
+  async delete(_id: string): Promise<void> {
+    throw new Error('Not implemented');
+  }
+
   /**
    * The unique index on event_code is the real guarantee against concurrent writes that both
    * passed the service's "code taken?" check; this turns its violation into a domain error.

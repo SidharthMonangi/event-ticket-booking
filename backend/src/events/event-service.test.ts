@@ -167,3 +167,15 @@ describe('EventService.update', () => {
     expect(updated.dateTime).toEqual(started.dateTime);
   });
 });
+
+describe('EventService.delete', () => {
+  it('removes the event and leaves the others', async () => {
+    const { events, service } = setup();
+    const jazz = await service.create(jazzNight);
+    const rock = await service.create({ ...jazzNight, eventCode: 'ROCK-2027', name: 'Rock Night' });
+
+    await service.delete(jazz.id);
+
+    expect(events.all()).toEqual([rock]);
+  });
+});

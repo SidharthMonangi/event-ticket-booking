@@ -7,6 +7,7 @@ export interface EventRepository {
   create(event: NewEvent): Promise<Event>;
   /** Replaces the editable fields of an existing event and returns it. */
   update(id: string, changes: EventChanges): Promise<Event>;
+  delete(id: string): Promise<void>;
   /** Events starting strictly after `instant`, soonest first. */
   findStartingAfter(instant: Date): Promise<Event[]>;
 }
