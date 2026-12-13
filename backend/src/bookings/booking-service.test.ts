@@ -67,4 +67,35 @@ describe('BookingService.book', () => {
     expect(bookings.all()).toEqual([]);
     expect(await seatsLeft()).toBe(120);
   });
+
+  it.each([
+    [2, 'Only 2 seats are available'],
+    [1, 'Only 1 seat is available'],
+  ])('rejects more tickets than the %i seat(s) left, saying what is left', async (left, message) => {
+    const { events, bookings, service, event, seatsLeft } = await setup();
+    events.save({ ...event, seatsAvailable: left });
+
+    const attempt = service.book(USER_ID, event.id, 3);
+
+    await expect(attempt).rejects.toBeInstanceOf(BusinessRuleError);
+    await expect(attempt).rejects.toThrow(message);
+    expect(bookings.all()).toEqual([]);
+    expect(await seatsLeft()).toBe(left);
+  });
+
+  it('allows booking exactly the seats that are left', async () => {
+    const { events, service, event, seatsLeft } = await setup();
+    events.save({ ...event, seatsAvailable: 2 });
+
+    await service.book(USER_ID, event.id, 2);
+
+    expect(await seatsLeft()).toBe(0);
+  });
+
+  it('says the event is sold out when no seats are left', async () => {
+    const { events, service, event } = await setup();
+    events.save({ ...event, seatsAvailable: 0 });
+
+    await expect(service.book(USER_ID, event.id, 1)).rejects.toThrow('This event is sold out');
+  });
 });
