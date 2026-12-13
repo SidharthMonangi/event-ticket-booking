@@ -121,3 +121,79 @@ describe('MyBookingsPage', () => {
     expect(await screen.findByRole('heading', { name: 'Jazz Night' })).toBeInTheDocument();
   });
 });
+
+describe('cancelling a booking', () => {
+  /** Serves the list (confirmed, then cancelled once a cancel went through) and records cancels. */
+  function serveBookings() {
+    const cancels: { id: string; auth: string | null }[] = [];
+    server.use(
+      http.get('/api/bookings/me', () =>
+        HttpResponse.json({
+          bookings: [
+            cancels.length === 0 ? aBooking() : aBooking({ status: 'CANCELLED', cancellable: false }),
+          ],
+        }),
+      ),
+      http.post('/api/bookings/:id/cancel', ({ params, request }) => {
+        cancels.push({ id: String(params.id), auth: request.headers.get('Authorization') });
+        return HttpResponse.json({ booking: { id: params.id, status: 'CANCELLED' } });
+      }),
+    );
+    return cancels;
+  }
+
+  async function askToCancel() {
+    const user = userEvent.setup();
+    await user.click(within(await rowFor('Jazz Night')).getByRole('button', { name: 'Cancel booking' }));
+    return { user, dialog: screen.getByRole('dialog', { name: 'Cancel this booking?' }) };
+  }
+
+  it('cancels after confirmation, says so, and shows the booking as cancelled', async () => {
+    signInAs('USER');
+    const cancels = serveBookings();
+    renderRoutes(routes, '/bookings');
+
+    const { user, dialog } = await askToCancel();
+    expect(dialog).toHaveTextContent('3 tickets for Jazz Night');
+    await user.click(within(dialog).getByRole('button', { name: 'Yes, cancel' }));
+
+    expect(await screen.findByText('Cancelled your 3 tickets for Jazz Night.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const row = within(await rowFor('Jazz Night'));
+    expect(await row.findByText('Cancelled')).toBeInTheDocument();
+    expect(row.queryByRole('button', { name: 'Cancel booking' })).not.toBeInTheDocument();
+    expect(cancels).toEqual([{ id: 'b1', auth: expect.stringMatching(/^Bearer .+/) }]);
+  });
+
+  it('keeps the dialog open with the reason when the API refuses', async () => {
+    signInAs('USER');
+    serveBookings();
+    server.use(
+      http.post('/api/bookings/:id/cancel', () =>
+        HttpResponse.json(
+          { error: { code: 'BUSINESS_RULE_VIOLATION', message: 'This event has already started' } },
+          { status: 422 },
+        ),
+      ),
+    );
+    renderRoutes(routes, '/bookings');
+
+    const { user, dialog } = await askToCancel();
+    await user.click(within(dialog).getByRole('button', { name: 'Yes, cancel' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('This event has already started');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('leaves the booking alone on "Keep booking"', async () => {
+    signInAs('USER');
+    const cancels = serveBookings();
+    renderRoutes(routes, '/bookings');
+
+    const { user, dialog } = await askToCancel();
+    await user.click(within(dialog).getByRole('button', { name: 'Keep booking' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(cancels).toEqual([]);
+  });
+});
