@@ -178,4 +178,13 @@ describe('EventService.delete', () => {
 
     expect(events.all()).toEqual([rock]);
   });
+
+  it('rejects an unknown event with NotFoundError', async () => {
+    const { service } = setup();
+
+    const attempt = service.delete('00000000-0000-4000-8000-000000000000');
+
+    await expect(attempt).rejects.toBeInstanceOf(NotFoundError);
+    await expect(attempt).rejects.toThrow('Event not found');
+  });
 });
