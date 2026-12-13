@@ -1,10 +1,8 @@
-import { Prisma, type PrismaClient } from '../generated/prisma/client.js';
+import type { PrismaClient } from '../generated/prisma/client.js';
+import { isUniqueConstraintViolation } from '../shared/database/prisma-errors.js';
 import { ConflictError } from '../shared/errors.js';
 import type { NewUser, User } from './user.js';
 import type { UserRepository } from './user-repository.js';
-
-/** Prisma's error code for a unique-constraint violation. */
-const UNIQUE_CONSTRAINT_VIOLATION = 'P2002';
 
 /** UserRepository backed by Postgres through Prisma. */
 export class PrismaUserRepository implements UserRepository {
@@ -20,10 +18,7 @@ export class PrismaUserRepository implements UserRepository {
     } catch (error) {
       // The unique index on email is the real guarantee: it catches concurrent registrations
       // that both passed the service's lookup.
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === UNIQUE_CONSTRAINT_VIOLATION
-      ) {
+      if (isUniqueConstraintViolation(error)) {
         throw new ConflictError('Email is already registered');
       }
       throw error;
