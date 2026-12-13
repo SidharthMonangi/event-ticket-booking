@@ -52,4 +52,19 @@ describe('BookingService.book', () => {
     await expect(attempt).rejects.toThrow('Event not found');
     expect(bookings.all()).toEqual([]);
   });
+
+  it.each([
+    ['has already started', '2026-12-31T19:00:00Z'],
+    ['starts exactly now', '2027-01-01T12:00:00Z'],
+  ])('rejects an event that %s with BusinessRuleError and keeps the seats', async (_label, iso) => {
+    const { events, bookings, service, event, seatsLeft } = await setup();
+    events.save({ ...event, dateTime: new Date(iso) });
+
+    const attempt = service.book(USER_ID, event.id, 1);
+
+    await expect(attempt).rejects.toBeInstanceOf(BusinessRuleError);
+    await expect(attempt).rejects.toThrow('This event has already started');
+    expect(bookings.all()).toEqual([]);
+    expect(await seatsLeft()).toBe(120);
+  });
 });
