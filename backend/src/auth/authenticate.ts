@@ -1,4 +1,4 @@
-import type { RequestHandler } from 'express';
+import type { Request, RequestHandler } from 'express';
 import { AuthenticationError } from '../shared/errors.js';
 import type { TokenClaims, TokenService } from './token-service.js';
 
@@ -24,4 +24,10 @@ export function authenticate(tokenService: TokenService): RequestHandler {
     req.auth = await tokenService.verify(match[1]);
     next();
   };
+}
+
+/** The verified caller of a route behind `authenticate`. Fails closed if the guard is missing. */
+export function currentCaller(req: Request): TokenClaims {
+  if (!req.auth) throw new AuthenticationError(AUTHENTICATION_REQUIRED);
+  return req.auth;
 }

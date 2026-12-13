@@ -4,6 +4,8 @@ import { AuthService } from './auth/auth-service.js';
 import { BcryptPasswordHasher } from './auth/bcrypt-password-hasher.js';
 import { JwtTokenService } from './auth/jwt-token-service.js';
 import { PrismaUserRepository } from './auth/prisma-user-repository.js';
+import { BookingService } from './bookings/booking-service.js';
+import { PrismaBookingRepository } from './bookings/prisma-booking-repository.js';
 import { loadEnv } from './config/env.js';
 import { EventService } from './events/event-service.js';
 import { PrismaEventRepository } from './events/prisma-event-repository.js';
@@ -19,8 +21,16 @@ const authService = new AuthService(
   new BcryptPasswordHasher(),
   tokenService,
 );
-const eventService = new EventService(new PrismaEventRepository(prisma));
-const app = createApp({ corsOrigin: env.CORS_ORIGIN, authService, eventService, tokenService });
+const eventRepository = new PrismaEventRepository(prisma);
+const eventService = new EventService(eventRepository);
+const bookingService = new BookingService(eventRepository, new PrismaBookingRepository(prisma));
+const app = createApp({
+  corsOrigin: env.CORS_ORIGIN,
+  authService,
+  eventService,
+  bookingService,
+  tokenService,
+});
 
 app.listen(env.PORT, () => {
   console.log(`API listening on http://localhost:${env.PORT}`);

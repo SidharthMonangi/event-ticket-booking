@@ -24,6 +24,7 @@ model User {
   passwordHash String   @map("password_hash")
   role         Role     @default(USER)
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  bookings     Booking[]
 
   @@map("users")
 }
@@ -47,6 +48,32 @@ model Event {
   /// Price of one ticket in integer cents.
   ticketPrice    Int           @map("ticket_price")
   seatsAvailable Int           @map("seats_available")
+  bookings       Booking[]
 
   @@map("events")
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+
+  @@map("booking_status")
+}
+
+model Booking {
+  id         String        @id @default(uuid()) @db.Uuid
+  userId     String        @map("user_id") @db.Uuid
+  eventId    String        @map("event_id") @db.Uuid
+  tickets    Int
+  /// Ticket price at booking time x tickets, in integer cents; never recomputed.
+  totalPrice Int           @map("total_price")
+  bookedAt   DateTime      @map("booked_at") @db.Timestamptz(3)
+  status     BookingStatus @default(CONFIRMED)
+  // Restrict: an event or user with bookings cannot be deleted out from under them.
+  user       User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  event      Event         @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([eventId])
+  @@map("bookings")
 }

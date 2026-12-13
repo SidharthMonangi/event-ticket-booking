@@ -4,6 +4,8 @@ import helmet from 'helmet';
 import { createAuthRouter } from './auth/auth-routes.js';
 import type { AuthService } from './auth/auth-service.js';
 import type { TokenService } from './auth/token-service.js';
+import { createBookingRouter } from './bookings/booking-routes.js';
+import type { BookingService } from './bookings/booking-service.js';
 import { createEventRouter } from './events/event-routes.js';
 import type { EventService } from './events/event-service.js';
 import { errorHandler } from './shared/http/error-handler.js';
@@ -13,6 +15,7 @@ export interface AppDependencies {
   corsOrigin: string;
   authService: AuthService;
   eventService: EventService;
+  bookingService: BookingService;
   tokenService: TokenService;
 }
 
@@ -24,6 +27,7 @@ export function createApp({
   corsOrigin,
   authService,
   eventService,
+  bookingService,
   tokenService,
 }: AppDependencies): Express {
   const app = express();
@@ -36,6 +40,8 @@ export function createApp({
     res.json({ status: 'ok' });
   });
   app.use('/api/auth', createAuthRouter(authService));
+  // Booking routes live under /api/events/:id/... and /api/bookings, so mount them first at /api.
+  app.use('/api', createBookingRouter(bookingService, tokenService));
   app.use('/api/events', createEventRouter(eventService, tokenService));
 
   app.use(notFoundHandler);
