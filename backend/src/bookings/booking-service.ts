@@ -1,6 +1,6 @@
 import type { EventRepository } from '../events/event-repository.js';
 import { systemClock, type Clock } from '../shared/clock.js';
-import { BusinessRuleError, NotFoundError } from '../shared/errors.js';
+import { BusinessRuleError, ForbiddenError, NotFoundError } from '../shared/errors.js';
 import type { Booking, MyBooking } from './booking.js';
 import type { BookingRepository } from './booking-repository.js';
 
@@ -27,9 +27,10 @@ export class BookingService {
     return this.bookings.bookSeats({ userId, eventId, tickets, bookedAt: now });
   }
 
-  async cancel(_userId: string, bookingId: string): Promise<Booking> {
+  async cancel(userId: string, bookingId: string): Promise<Booking> {
     const booking = await this.bookings.findById(bookingId);
     if (!booking) throw new NotFoundError('Booking not found');
+    if (booking.userId !== userId) throw new ForbiddenError('You can only cancel your own bookings');
     return this.bookings.cancel(bookingId);
   }
 
