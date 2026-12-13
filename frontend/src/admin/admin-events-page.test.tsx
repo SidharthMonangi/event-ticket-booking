@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -252,8 +252,9 @@ describe('deleting an event', () => {
 
     expect(await screen.findByText('Deleted Jazz Night.')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    await screen.findByText('Other Show');
-    expect(screen.queryByText('Jazz Night')).not.toBeInTheDocument();
+    // The list refreshes after the notice appears, so wait for the row itself to go.
+    await waitFor(() => expect(screen.queryByText('Jazz Night')).not.toBeInTheDocument());
+    expect(screen.getByText('Other Show')).toBeInTheDocument();
     expect(requests).toEqual([
       { method: 'DELETE', path: '/api/events/e1', body: undefined, auth: expect.stringMatching(/^Bearer .+/) },
     ]);
