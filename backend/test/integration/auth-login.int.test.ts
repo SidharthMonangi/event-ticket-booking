@@ -54,4 +54,20 @@ describe('POST /api/auth/login', () => {
     expect(wrongPassword.status).toBe(401);
     expect(wrongPassword.body).toEqual(expectedBody);
   });
+
+  it.each([
+    ['email is missing', { password: 'correct-horse' }, 'email'],
+    ['email is not a string', { email: 42, password: 'correct-horse' }, 'email'],
+    ['password is missing', { email: 'asha@example.com' }, 'password'],
+    ['password is empty', { email: 'asha@example.com', password: '' }, 'password'],
+    ['an unknown field is sent', { email: 'asha@example.com', password: 'x', extra: 1 }, 'extra'],
+  ])('responds 400 VALIDATION_ERROR when %s', async (_case, body, path) => {
+    const response = await request(app).post('/api/auth/login').send(body);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(response.body.error.details).toEqual(
+      expect.arrayContaining([expect.objectContaining({ path })]),
+    );
+  });
 });
