@@ -50,4 +50,20 @@ describe('GET /api/events', () => {
       seatsAvailable: 50,
     });
   });
+
+  it('responds 200 with an empty list when nothing is upcoming', async () => {
+    await seedEvent('PAST-2020', '2020-05-01T10:00:00Z');
+
+    const response = await request(app).get('/api/events').set('Authorization', await bearerFor('USER'));
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ events: [] });
+  });
+
+  it('responds 401 without a token: listing events requires login', async () => {
+    const response = await request(app).get('/api/events');
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('UNAUTHORIZED');
+  });
 });
