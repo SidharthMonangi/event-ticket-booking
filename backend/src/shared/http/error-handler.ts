@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { ValidationError } from '../errors.js';
 import { sendError } from './error-response.js';
 
 /**
@@ -6,6 +7,11 @@ import { sendError } from './error-response.js';
  * Express recognises error middleware by its four parameters, so `_next` stays even though unused.
  */
 export function errorHandler(error: unknown, _req: Request, res: Response, _next: NextFunction): void {
+  if (error instanceof ValidationError) {
+    sendError(res, 400, 'VALIDATION_ERROR', error.message, error.details);
+    return;
+  }
+
   if (isMalformedJsonError(error)) {
     sendError(res, 400, 'VALIDATION_ERROR', 'Request body is not valid JSON');
     return;

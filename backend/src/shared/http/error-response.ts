@@ -1,14 +1,21 @@
 import type { Response } from 'express';
+import type { ValidationIssue } from '../errors.js';
 
 /** Machine-readable error codes; clients branch on these, never on message text. */
 export type ErrorCode = 'VALIDATION_ERROR' | 'NOT_FOUND' | 'INTERNAL_ERROR';
 
 /** The single JSON error shape every failing API response uses. */
 export interface ErrorResponseBody {
-  error: { code: ErrorCode; message: string };
+  error: { code: ErrorCode; message: string; details?: ValidationIssue[] };
 }
 
-export function sendError(res: Response, status: number, code: ErrorCode, message: string): void {
-  const body: ErrorResponseBody = { error: { code, message } };
+export function sendError(
+  res: Response,
+  status: number,
+  code: ErrorCode,
+  message: string,
+  details?: ValidationIssue[],
+): void {
+  const body: ErrorResponseBody = { error: { code, message, ...(details && { details }) } };
   res.status(status).json(body);
 }
