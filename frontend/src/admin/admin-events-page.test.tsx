@@ -11,8 +11,11 @@ import { AdminEventsPage } from './admin-events-page';
 
 const routes = [{ path: '/admin', element: <AdminEventsPage /> }];
 
-/** A tiny in-memory events API: the list reflects whatever the page changed. */
-function serveEvents(initial: EventSummary[]) {
+/**
+ * A tiny in-memory events API: the list reflects whatever the page changed. Events whose ids
+ * are in `withBookings` refuse deletion with 409, as the real API does.
+ */
+function serveEvents(initial: EventSummary[], { withBookings = [] as string[] } = {}) {
   const events = [...initial];
   const requests: { method: string; path: string; body: unknown; auth: string | null }[] = [];
   const record = async (request: Request) => {
@@ -33,6 +36,26 @@ function serveEvents(initial: EventSummary[]) {
       const index = events.findIndex((e) => e.id === params.id);
       events[index] = { ...events[index]!, ...body };
       return HttpResponse.json({ event: events[index] });
+    }),
+    http.delete('/api/events/:id', async ({ params, request }) => {
+      await record(request);
+      if (withBookings.includes(String(params.id))) {
+        return HttpResponse.json(
+          { error: { code: 'CONFLICT', message: 'This event has bookings and cannot be deleted' } },
+          { status: 409 },
+        );
+      }
+      events.splice(
+        events.findIndex((e) => e.id === params.id),
+        1,
+      );
+      return new HttpResponse(null, { status: 204 });
+    }),
+    http.post('/api/events/:id/add-seats', async ({ params, request }) => {
+      const { seats } = (await record(request)) as { seats: number };
+      const event = events.find((e) => e.id === params.id)!;
+      event.seatsAvailable += seats;
+      return HttpResponse.json({ event });
     }),
   );
   return { events, requests };
@@ -209,5 +232,100 @@ describe('editing an event', () => {
         },
       },
     ]);
+  });
+});
+
+describe('deleting an event', () => {
+  async function askToDelete(name: string) {
+    const user = userEvent.setup();
+    await user.click(within(await rowFor(name)).getByRole('button', { name: 'Delete' }));
+    return { user, dialog: screen.getByRole('dialog', { name: `Delete ${name}?` }) };
+  }
+
+  it('deletes after confirmation and removes the row', async () => {
+    signInAs('ADMIN');
+    const { requests } = serveEvents([anEvent(), anEvent({ id: 'e2', name: 'Other Show' })]);
+    renderRoutes(routes, '/admin');
+
+    const { user, dialog } = await askToDelete('Jazz Night');
+    await user.click(within(dialog).getByRole('button', { name: 'Delete event' }));
+
+    expect(await screen.findByText('Deleted Jazz Night.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await screen.findByText('Other Show');
+    expect(screen.queryByText('Jazz Night')).not.toBeInTheDocument();
+    expect(requests).toEqual([
+      { method: 'DELETE', path: '/api/events/e1', body: undefined, auth: expect.stringMatching(/^Bearer .+/) },
+    ]);
+  });
+
+  it('explains in the dialog when the event has bookings and keeps it', async () => {
+    signInAs('ADMIN');
+    serveEvents([anEvent()], { withBookings: ['e1'] });
+    renderRoutes(routes, '/admin');
+
+    const { user, dialog } = await askToDelete('Jazz Night');
+    await user.click(within(dialog).getByRole('button', { name: 'Delete event' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('This event has bookings and cannot be deleted');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('leaves the event alone on "Keep event"', async () => {
+    signInAs('ADMIN');
+    const { requests } = serveEvents([anEvent()]);
+    renderRoutes(routes, '/admin');
+
+    const { user, dialog } = await askToDelete('Jazz Night');
+    await user.click(within(dialog).getByRole('button', { name: 'Keep event' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(requests).toEqual([]);
+  });
+});
+
+describe('adding seats', () => {
+  async function openAddSeats() {
+    const user = userEvent.setup();
+    await user.click(within(await rowFor('Jazz Night')).getByRole('button', { name: 'Add seats' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add seats to Jazz Night' });
+    return { user, dialog, seats: within(dialog).getByLabelText('Seats to add') };
+  }
+
+  it('adds the seats and shows the new total', async () => {
+    signInAs('ADMIN');
+    const { requests } = serveEvents([anEvent()]);
+    renderRoutes(routes, '/admin');
+
+    const { user, dialog, seats } = await openAddSeats();
+    expect(seats).toHaveFocus();
+    await user.type(seats, '30');
+    await user.click(within(dialog).getByRole('button', { name: 'Add seats' }));
+
+    expect(await screen.findByText('Added 30 seats to Jazz Night.')).toBeInTheDocument();
+    expect(await within(await rowFor('Jazz Night')).findByText('150')).toBeInTheDocument();
+    expect(requests).toEqual([
+      {
+        method: 'POST',
+        path: '/api/events/e1/add-seats',
+        body: { seats: 30 },
+        auth: expect.stringMatching(/^Bearer .+/),
+      },
+    ]);
+  });
+
+  it('does not send a count below 1 or a fraction', async () => {
+    signInAs('ADMIN');
+    const { requests } = serveEvents([anEvent()]);
+    renderRoutes(routes, '/admin');
+
+    const { user, dialog, seats } = await openAddSeats();
+    for (const count of ['0', '2.5']) {
+      await user.clear(seats);
+      await user.type(seats, count);
+      await user.click(within(dialog).getByRole('button', { name: 'Add seats' }));
+      expect(within(dialog).getByText('Enter a whole number of seats, at least 1.')).toBeInTheDocument();
+    }
+    expect(requests).toEqual([]);
   });
 });
