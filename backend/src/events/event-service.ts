@@ -48,6 +48,10 @@ export class EventService {
     await this.events.delete(id);
   }
 
+  async addSeats(_id: string, _seats: number): Promise<Event> {
+    throw new Error('Not implemented');
+  }
+
   private async findExisting(id: string): Promise<Event> {
     const event = await this.events.findById(id);
     if (!event) throw new NotFoundError('Event not found');

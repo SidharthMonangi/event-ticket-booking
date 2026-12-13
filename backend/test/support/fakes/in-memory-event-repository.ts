@@ -23,6 +23,14 @@ export class InMemoryEventRepository implements EventRepository {
     return updated;
   }
 
+  async addSeats(id: string, seats: number): Promise<Event> {
+    const existing = this.eventsById.get(id);
+    if (!existing) throw new Error(`Fake has no event ${id}`);
+    const updated: Event = { ...existing, seatsAvailable: existing.seatsAvailable + seats };
+    this.eventsById.set(id, updated);
+    return updated;
+  }
+
   async delete(id: string): Promise<void> {
     this.eventsById.delete(id);
   }

@@ -8,6 +8,8 @@ export interface EventRepository {
   /** Replaces the editable fields of an existing event and returns it. */
   update(id: string, changes: EventChanges): Promise<Event>;
   delete(id: string): Promise<void>;
+  /** Adds seats in one atomic increment (safe alongside concurrent bookings); returns the event. */
+  addSeats(id: string, seats: number): Promise<Event>;
   /** Events starting strictly after `instant`, soonest first. */
   findStartingAfter(instant: Date): Promise<Event[]>;
   /** Events starting strictly after `instant` that match every given criterion, soonest first. */

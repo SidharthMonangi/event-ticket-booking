@@ -188,3 +188,15 @@ describe('EventService.delete', () => {
     await expect(attempt).rejects.toThrow('Event not found');
   });
 });
+
+describe('EventService.addSeats', () => {
+  it('adds the seats to the event and returns it', async () => {
+    const { events, service } = setup();
+    const event = await service.create(jazzNight);
+
+    const updated = await service.addSeats(event.id, 50);
+
+    expect(updated).toEqual({ ...event, seatsAvailable: 170 });
+    expect(await events.findById(event.id)).toEqual(updated);
+  });
+});
