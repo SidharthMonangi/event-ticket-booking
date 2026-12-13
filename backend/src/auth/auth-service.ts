@@ -46,7 +46,7 @@ export class AuthService {
   }
 
   async login(input: LoginInput): Promise<LoginResult> {
-    const user = await this.users.findByEmail(input.email);
+    const user = await this.users.findByEmail(input.email.toLowerCase());
     // Always run one password check, against a dummy hash when the email is unknown,
     // so response time cannot reveal which emails are registered.
     const passwordHash = user?.passwordHash ?? (await this.dummyPasswordHash());
