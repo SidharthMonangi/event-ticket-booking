@@ -27,4 +27,13 @@ describe('AuthService.register', () => {
     expect(user).not.toHaveProperty('passwordHash');
     expect(users.all()).toHaveLength(1);
   });
+
+  it('stores the password hashed, never in plain text', async () => {
+    const { users, service } = setup();
+
+    await service.register(registration);
+
+    const [stored] = users.all();
+    expect(stored?.passwordHash).toBe('hashed:correct-horse');
+  });
 });
