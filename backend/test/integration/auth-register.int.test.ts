@@ -51,4 +51,18 @@ describe('POST /api/auth/register', () => {
     );
     expect(await testPrisma.user.count()).toBe(0);
   });
+
+  it('responds 409 CONFLICT when the email is already registered, in any letter case', async () => {
+    await request(app).post('/api/auth/register').send(validBody);
+
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ ...validBody, email: 'ASHA@Example.com' });
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({
+      error: { code: 'CONFLICT', message: 'Email is already registered' },
+    });
+    expect(await testPrisma.user.count()).toBe(1);
+  });
 });
