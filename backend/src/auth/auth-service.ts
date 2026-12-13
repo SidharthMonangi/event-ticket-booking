@@ -14,7 +14,14 @@ export class AuthService {
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
-  async register(_input: RegisterInput): Promise<PublicUser> {
-    throw new Error('Not implemented');
+  async register(input: RegisterInput): Promise<PublicUser> {
+    const user = await this.users.create({
+      name: input.name,
+      email: input.email,
+      passwordHash: input.password,
+      role: 'USER',
+    });
+    const { passwordHash: _passwordHash, ...publicUser } = user;
+    return publicUser;
   }
 }
