@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { InMemoryBookingRepository } from '../../test/support/fakes/in-memory-booking-repository.js';
 import { InMemoryEventRepository } from '../../test/support/fakes/in-memory-event-repository.js';
+import { BusinessRuleError, NotFoundError } from '../shared/errors.js';
 import { BookingService } from './booking-service.js';
 
 const NOW = new Date('2027-01-01T12:00:00Z');
@@ -40,5 +41,15 @@ describe('BookingService.book', () => {
     });
     expect(bookings.all()).toEqual([booking]);
     expect(await seatsLeft()).toBe(117);
+  });
+
+  it('rejects an unknown event with NotFoundError', async () => {
+    const { bookings, service } = await setup();
+
+    const attempt = service.book(USER_ID, '00000000-0000-4000-8000-000000000000', 1);
+
+    await expect(attempt).rejects.toBeInstanceOf(NotFoundError);
+    await expect(attempt).rejects.toThrow('Event not found');
+    expect(bookings.all()).toEqual([]);
   });
 });
