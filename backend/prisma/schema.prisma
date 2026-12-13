@@ -1,4 +1,5 @@
-// Models are added slice by slice, each driven by a failing test (User arrives with register).
+// Models are added slice by slice, each driven by a failing test.
+// Tables and columns use snake_case in Postgres; Prisma fields stay camelCase.
 
 generator client {
   provider = "prisma-client"
@@ -7,4 +8,22 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+
+  @@map("role")
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  email        String
+  passwordHash String   @map("password_hash")
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("users")
 }
