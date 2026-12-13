@@ -47,7 +47,12 @@ export class InMemoryEventRepository implements EventRepository {
     const contains = (value: string, part?: string) =>
       part === undefined || value.toLowerCase().includes(part.toLowerCase());
     return (await this.findStartingAfter(instant)).filter(
-      (event) => contains(event.name, criteria.name) && contains(event.venue, criteria.venue),
+      (event) =>
+        contains(event.name, criteria.name) &&
+        contains(event.venue, criteria.venue) &&
+        (criteria.category === undefined || event.category === criteria.category) &&
+        (criteria.minPrice === undefined || event.ticketPrice >= criteria.minPrice) &&
+        (criteria.maxPrice === undefined || event.ticketPrice <= criteria.maxPrice),
     );
   }
 

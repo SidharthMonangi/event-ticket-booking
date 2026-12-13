@@ -43,7 +43,20 @@ const optionalText = z
   .transform((value) => (value ? value : undefined));
 
 /** Query string for GET /api/events/search. Strict, so a misspelt filter is reported, not ignored. */
+/** An optional price bound from the query string: whole cents, written as digits only. */
+const optionalCents = z
+  .string()
+  .regex(/^\d+$/, 'Price must be a whole number of cents')
+  .transform(Number)
+  .pipe(z.int().max(MAX_INT32, 'Price is too large'))
+  .optional();
+
 export const searchEventsSchema = z.strictObject({
   name: optionalText,
   venue: optionalText,
+  category: z
+    .enum(EVENT_CATEGORIES, { error: `Category must be one of: ${EVENT_CATEGORIES.join(', ')}` })
+    .optional(),
+  minPrice: optionalCents,
+  maxPrice: optionalCents,
 });

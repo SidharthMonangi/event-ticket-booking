@@ -34,6 +34,9 @@ export class PrismaEventRepository implements EventRepository {
         // Prisma escapes % and _ in `contains`, so user text is matched literally.
         name: criteria.name ? { contains: criteria.name, mode: 'insensitive' } : undefined,
         venue: criteria.venue ? { contains: criteria.venue, mode: 'insensitive' } : undefined,
+        category: criteria.category,
+        // undefined bounds are ignored by Prisma; 0 is a real bound.
+        ticketPrice: { gte: criteria.minPrice, lte: criteria.maxPrice },
       },
       orderBy: { dateTime: 'asc' },
     });

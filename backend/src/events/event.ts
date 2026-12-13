@@ -27,6 +27,10 @@ export type NewEvent = Omit<Event, 'id'>;
 export interface EventSearchCriteria {
   name?: string;
   venue?: string;
+  category?: EventCategory;
+  /** Inclusive bounds, in cents. */
+  minPrice?: number;
+  maxPrice?: number;
 }
 
 /** Fields an admin may replace on update. Seats change only through bookings and add-seats. */
