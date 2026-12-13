@@ -49,6 +49,7 @@ export class EventService {
   }
 
   async addSeats(id: string, seats: number): Promise<Event> {
+    await this.findExisting(id);
     return this.events.addSeats(id, seats);
   }
 
