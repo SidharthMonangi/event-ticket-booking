@@ -1,8 +1,12 @@
-import { jwtVerify, SignJWT } from 'jose';
+import { jwtVerify, SignJWT, type JWTPayload } from 'jose';
 import { systemClock, type Clock } from '../shared/clock.js';
 import { AuthenticationError } from '../shared/errors.js';
 import type { TokenClaims, TokenService } from './token-service.js';
 import type { Role, User } from './user.js';
+
+function isRole(value: unknown): value is Role {
+  return value === 'USER' || value === 'ADMIN';
+}
 
 /** Short-lived access tokens: a leaked token is useful for an hour at most. */
 const TOKEN_LIFETIME_MS = 60 * 60 * 1000;
@@ -29,11 +33,20 @@ export class JwtTokenService implements TokenService {
   }
 
   async verify(token: string): Promise<TokenClaims> {
+    let payload: JWTPayload;
     try {
-      const { payload } = await jwtVerify(token, this.key, { currentDate: this.clock() });
-      return { userId: payload.sub as string, role: payload.role as Role };
+      ({ payload } = await jwtVerify(token, this.key, {
+        algorithms: ['HS256'],
+        currentDate: this.clock(),
+      }));
     } catch {
       throw new AuthenticationError('Invalid or expired token');
     }
+
+    const { sub, role } = payload;
+    if (typeof sub !== 'string' || !sub || !isRole(role)) {
+      throw new AuthenticationError('Invalid or expired token');
+    }
+    return { userId: sub, role };
   }
 }
