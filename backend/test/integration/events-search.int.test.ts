@@ -79,4 +79,18 @@ describe('GET /api/events/search', () => {
   it('treats a price bound of 0 as a real bound (free events)', async () => {
     expect(await codesFor({ maxPrice: '0' })).toEqual(['HAMLET-2030']);
   });
+
+  it('filters by an inclusive date range', async () => {
+    const range = { from: '2030-05-20T15:00:00Z', to: '2030-07-15T18:00:00Z' };
+    expect(await codesFor(range)).toEqual(['CUP-2030', 'JAZZ-2030', 'ROCK-2030']);
+  });
+
+  it('accepts bounds with a non-UTC offset', async () => {
+    // 2030-03-10T09:00Z is 14:30 in India; this range ends one minute before it.
+    expect(await codesFor({ to: '2030-03-10T14:29:00+05:30' })).toEqual([]);
+  });
+
+  it('still excludes past events when "from" is in the past', async () => {
+    expect(await codesFor({ from: '2019-01-01T00:00:00Z', name: 'jazz' })).toEqual(['JAZZ-2030']);
+  });
 });
