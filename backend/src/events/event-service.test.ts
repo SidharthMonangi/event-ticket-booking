@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { InMemoryEventRepository } from '../../test/support/fakes/in-memory-event-repository.js';
-import { BusinessRuleError, ConflictError } from '../shared/errors.js';
+import { BusinessRuleError, ConflictError, NotFoundError } from '../shared/errors.js';
 import { EventService, type CreateEventInput } from './event-service.js';
 
 const NOW = new Date('2027-01-01T12:00:00Z');
@@ -112,5 +112,14 @@ describe('EventService.update', () => {
 
     expect(updated).toEqual({ ...changes, id: existing.id, seatsAvailable: 120 });
     expect(events.all()).toEqual([updated]);
+  });
+
+  it('rejects an unknown event with NotFoundError', async () => {
+    const { service } = setup();
+
+    const attempt = service.update('00000000-0000-4000-8000-000000000000', jazzNightChanges);
+
+    await expect(attempt).rejects.toBeInstanceOf(NotFoundError);
+    await expect(attempt).rejects.toThrow('Event not found');
   });
 });

@@ -9,6 +9,9 @@ export abstract class DomainError extends Error {
   }
 }
 
+/** The requested resource does not exist (HTTP 404). */
+export class NotFoundError extends DomainError {}
+
 /** The request clashes with existing state, e.g. a unique email or event code (HTTP 409). */
 export class ConflictError extends DomainError {}
 
