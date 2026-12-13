@@ -8,10 +8,10 @@ import { Notice } from '../components/ui/notice';
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/states';
 import type { EventSummary } from '../events/events-api';
 import { categoryLabel, formatEventDate, formatPrice } from '../events/format';
-import { EMPTY_EVENT_FORM, type EventBody } from './event-form';
+import { EMPTY_EVENT_FORM, formFromEvent, type EventBody } from './event-form';
 import { EventFormDialog } from './event-form-dialog';
 
-type Dialog = { kind: 'create' } | null;
+type Dialog = { kind: 'create' } | { kind: 'edit'; event: EventSummary } | null;
 
 export function AdminEventsPage() {
   const { token } = useAuth();
@@ -30,6 +30,11 @@ export function AdminEventsPage() {
     done(`Created ${body.name.trim()}.`);
   }
 
+  async function update(event: EventSummary, body: EventBody) {
+    await apiRequest(`/api/events/${event.id}`, { method: 'PUT', body, token });
+    done(`Saved ${body.name.trim()}.`);
+  }
+
   return (
     <>
       <PageHeader
@@ -43,7 +48,9 @@ export function AdminEventsPage() {
       {query.status === 'success' && query.data.events.length === 0 && (
         <EmptyState title="No upcoming events">Create one with “New event”.</EmptyState>
       )}
-      {query.status === 'success' && query.data.events.length > 0 && <EventsTable events={query.data.events} />}
+      {query.status === 'success' && query.data.events.length > 0 && (
+        <EventsTable events={query.data.events} onEdit={(event) => setDialog({ kind: 'edit', event })} />
+      )}
 
       {dialog?.kind === 'create' && (
         <EventFormDialog
@@ -55,11 +62,26 @@ export function AdminEventsPage() {
           onClose={() => setDialog(null)}
         />
       )}
+      {dialog?.kind === 'edit' && (
+        <EventFormDialog
+          title={`Edit ${dialog.event.name}`}
+          submitLabel="Save changes"
+          initial={formFromEvent(dialog.event)}
+          withSeats={false}
+          submit={(body) => update(dialog.event, body)}
+          onClose={() => setDialog(null)}
+        />
+      )}
     </>
   );
 }
 
-function EventsTable({ events }: { events: EventSummary[] }) {
+interface EventsTableProps {
+  events: EventSummary[];
+  onEdit: (event: EventSummary) => void;
+}
+
+function EventsTable({ events, onEdit }: EventsTableProps) {
   return (
     <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-xs">
       <table className="w-full min-w-[46rem] text-left text-sm">
@@ -91,7 +113,7 @@ function EventsTable({ events }: { events: EventSummary[] }) {
               </td>
               <td className="px-4 py-3">
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" className="px-3 py-1.5">
+                  <Button variant="ghost" className="px-3 py-1.5" onClick={() => onEdit(event)}>
                     Edit
                   </Button>
                   <Button variant="ghost" className="px-3 py-1.5">
