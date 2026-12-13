@@ -28,7 +28,12 @@ export class EventService {
     const existing = await this.events.findById(id);
     if (!existing) throw new NotFoundError('Event not found');
 
-    return this.events.update(id, input);
+    const eventCode = input.eventCode.trim().toUpperCase();
+    const holder = await this.events.findByEventCode(eventCode);
+    if (holder && holder.id !== id) {
+      throw new ConflictError('Event code is already in use');
+    }
+    return this.events.update(id, { ...input, eventCode });
   }
 
   /** Events that have not started yet, soonest first; sold-out events are included. */
