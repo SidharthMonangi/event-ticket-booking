@@ -51,12 +51,20 @@ const optionalCents = z
   .pipe(z.int().max(MAX_INT32, 'Price is too large'))
   .optional();
 
+/** An optional ISO 8601 instant with an explicit offset, as for event dates. */
+const optionalInstant = z.iso
+  .datetime({ offset: true, error: 'Date and time must be ISO 8601 with a time zone offset' })
+  .transform((value) => new Date(value))
+  .optional();
+
 export const searchEventsSchema = z.strictObject({
   name: optionalText,
   venue: optionalText,
   category: z
     .enum(EVENT_CATEGORIES, { error: `Category must be one of: ${EVENT_CATEGORIES.join(', ')}` })
     .optional(),
+  from: optionalInstant,
+  to: optionalInstant,
   minPrice: optionalCents,
   maxPrice: optionalCents,
 });

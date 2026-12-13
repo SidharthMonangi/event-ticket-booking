@@ -28,6 +28,9 @@ export interface EventSearchCriteria {
   name?: string;
   venue?: string;
   category?: EventCategory;
+  /** Inclusive bounds on dateTime. */
+  from?: Date;
+  to?: Date;
   /** Inclusive bounds, in cents. */
   minPrice?: number;
   maxPrice?: number;

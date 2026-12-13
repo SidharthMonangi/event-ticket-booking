@@ -51,6 +51,8 @@ export class InMemoryEventRepository implements EventRepository {
         contains(event.name, criteria.name) &&
         contains(event.venue, criteria.venue) &&
         (criteria.category === undefined || event.category === criteria.category) &&
+        (criteria.from === undefined || event.dateTime.getTime() >= criteria.from.getTime()) &&
+        (criteria.to === undefined || event.dateTime.getTime() <= criteria.to.getTime()) &&
         (criteria.minPrice === undefined || event.ticketPrice >= criteria.minPrice) &&
         (criteria.maxPrice === undefined || event.ticketPrice <= criteria.maxPrice),
     );

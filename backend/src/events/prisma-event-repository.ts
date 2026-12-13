@@ -30,7 +30,8 @@ export class PrismaEventRepository implements EventRepository {
   async search(criteria: EventSearchCriteria, instant: Date): Promise<Event[]> {
     return this.prisma.event.findMany({
       where: {
-        dateTime: { gt: instant },
+        // Upcoming only, whatever "from" says; the range narrows it further.
+        dateTime: { gt: instant, gte: criteria.from, lte: criteria.to },
         // Prisma escapes % and _ in `contains`, so user text is matched literally.
         name: criteria.name ? { contains: criteria.name, mode: 'insensitive' } : undefined,
         venue: criteria.venue ? { contains: criteria.venue, mode: 'insensitive' } : undefined,
