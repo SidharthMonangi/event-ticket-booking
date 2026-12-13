@@ -1,4 +1,5 @@
 import { jwtVerify, SignJWT } from 'jose';
+import { systemClock, type Clock } from '../shared/clock.js';
 import { AuthenticationError } from '../shared/errors.js';
 import type { TokenClaims, TokenService } from './token-service.js';
 import type { Role, User } from './user.js';
@@ -10,7 +11,10 @@ const TOKEN_LIFETIME = '1h';
 export class JwtTokenService implements TokenService {
   private readonly key: Uint8Array;
 
-  constructor(secret: string) {
+  constructor(
+    secret: string,
+    private readonly clock: Clock = systemClock,
+  ) {
     this.key = new TextEncoder().encode(secret);
   }
 

@@ -21,4 +21,29 @@ describe('JwtTokenService.verify', () => {
     await expect(attempt).rejects.toBeInstanceOf(AuthenticationError);
     await expect(attempt).rejects.toThrow('Invalid or expired token');
   });
+
+  describe('expiry', () => {
+    const issuedAt = new Date('2027-03-01T10:00:00Z');
+    const at = (iso: string) => () => new Date(iso);
+
+    async function tokenIssuedAt10() {
+      return new JwtTokenService(SECRET, () => issuedAt).issue({ id: 'user-123', role: 'USER' });
+    }
+
+    it('accepts a token just before its one-hour lifetime ends', async () => {
+      const token = await tokenIssuedAt10();
+
+      const verifier = new JwtTokenService(SECRET, at('2027-03-01T10:59:59Z'));
+
+      await expect(verifier.verify(token)).resolves.toEqual({ userId: 'user-123', role: 'USER' });
+    });
+
+    it('rejects a token once its one-hour lifetime has passed', async () => {
+      const token = await tokenIssuedAt10();
+
+      const verifier = new JwtTokenService(SECRET, at('2027-03-01T11:00:01Z'));
+
+      await expect(verifier.verify(token)).rejects.toBeInstanceOf(AuthenticationError);
+    });
+  });
 });
