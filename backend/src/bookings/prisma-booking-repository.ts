@@ -29,7 +29,15 @@ export class PrismaBookingRepository implements BookingRepository {
     });
   }
 
-  async findByUser(_userId: string): Promise<BookingWithEvent[]> {
-    throw new Error('Not implemented');
+  async findByUser(userId: string): Promise<BookingWithEvent[]> {
+    return this.prisma.booking.findMany({
+      where: { userId },
+      orderBy: { bookedAt: 'desc' },
+      include: {
+        event: {
+          select: { id: true, eventCode: true, name: true, venue: true, category: true, dateTime: true },
+        },
+      },
+    });
   }
 }
