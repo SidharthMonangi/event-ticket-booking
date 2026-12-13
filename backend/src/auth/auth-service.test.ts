@@ -99,4 +99,13 @@ describe('AuthService.login', () => {
     // so timing cannot reveal which emails are registered.
     expect(passwordHasher.verifyCalls).toBe(1);
   });
+
+  it('rejects a wrong password with the same AuthenticationError as an unknown email', async () => {
+    const { service } = await setupWithRegisteredUser();
+
+    const attempt = service.login({ email: 'asha@example.com', password: 'wrong-password' });
+
+    await expect(attempt).rejects.toBeInstanceOf(AuthenticationError);
+    await expect(attempt).rejects.toThrow('Invalid email or password');
+  });
 });
