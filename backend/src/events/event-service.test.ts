@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { InMemoryEventRepository } from '../../test/support/fakes/in-memory-event-repository.js';
+import { ConflictError } from '../shared/errors.js';
 import { EventService, type CreateEventInput } from './event-service.js';
 
 function setup() {
@@ -34,5 +35,16 @@ describe('EventService.create', () => {
     const event = await service.create({ ...jazzNight, eventCode: '  jazz-2027 ' });
 
     expect(event.eventCode).toBe('JAZZ-2027');
+  });
+
+  it('rejects an event code already in use, in any letter case, with ConflictError', async () => {
+    const { events, service } = setup();
+    await service.create(jazzNight);
+
+    const duplicate = service.create({ ...jazzNight, eventCode: 'jazz-2027', name: 'Other' });
+
+    await expect(duplicate).rejects.toBeInstanceOf(ConflictError);
+    await expect(duplicate).rejects.toThrow('Event code is already in use');
+    expect(events.all()).toHaveLength(1);
   });
 });

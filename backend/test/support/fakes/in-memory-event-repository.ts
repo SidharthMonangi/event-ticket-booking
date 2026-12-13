@@ -6,6 +6,10 @@ import type { EventRepository } from '../../../src/events/event-repository.js';
 export class InMemoryEventRepository implements EventRepository {
   private readonly eventsById = new Map<string, Event>();
 
+  async findByEventCode(eventCode: string): Promise<Event | null> {
+    return [...this.eventsById.values()].find((event) => event.eventCode === eventCode) ?? null;
+  }
+
   async create(newEvent: NewEvent): Promise<Event> {
     const event: Event = { ...newEvent, id: randomUUID() };
     this.eventsById.set(event.id, event);
