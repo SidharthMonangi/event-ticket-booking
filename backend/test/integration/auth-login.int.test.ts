@@ -37,4 +37,21 @@ describe('POST /api/auth/login', () => {
     expect(payload.role).toBe('USER');
     expect(payload.exp! - payload.iat!).toBe(60 * 60);
   });
+
+  it('responds 401 with the same body for an unknown email and a wrong password', async () => {
+    const unknownEmail = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'nobody@example.com', password: asha.password });
+    const wrongPassword = await request(app)
+      .post('/api/auth/login')
+      .send({ email: asha.email, password: 'wrong-password' });
+
+    const expectedBody = {
+      error: { code: 'UNAUTHORIZED', message: 'Invalid email or password' },
+    };
+    expect(unknownEmail.status).toBe(401);
+    expect(unknownEmail.body).toEqual(expectedBody);
+    expect(wrongPassword.status).toBe(401);
+    expect(wrongPassword.body).toEqual(expectedBody);
+  });
 });
