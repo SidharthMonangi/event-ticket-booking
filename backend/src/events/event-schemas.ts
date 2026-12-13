@@ -67,4 +67,14 @@ export const searchEventsSchema = z.strictObject({
   to: optionalInstant,
   minPrice: optionalCents,
   maxPrice: optionalCents,
-});
+})
+  // An inverted range can never match, so it is a mistake worth reporting rather than an empty list.
+  .refine(
+    ({ minPrice, maxPrice }) =>
+      minPrice === undefined || maxPrice === undefined || minPrice <= maxPrice,
+    { path: ['minPrice'], message: 'Minimum price cannot be above maximum price' },
+  )
+  .refine(
+    ({ from, to }) => from === undefined || to === undefined || from.getTime() <= to.getTime(),
+    { path: ['from'], message: '"from" cannot be after "to"' },
+  );
