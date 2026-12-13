@@ -12,11 +12,14 @@ declare global {
   }
 }
 
+/** Message for a request that carries no usable credentials at all. */
+export const AUTHENTICATION_REQUIRED = 'Authentication required';
+
 /** Requires a valid `Authorization: Bearer <token>` header and attaches its claims as `req.auth`. */
 export function authenticate(tokenService: TokenService): RequestHandler {
   return async (req, _res, next) => {
     const match = /^Bearer (\S+)$/i.exec(req.headers.authorization ?? '');
-    if (!match?.[1]) throw new AuthenticationError('Authentication required');
+    if (!match?.[1]) throw new AuthenticationError(AUTHENTICATION_REQUIRED);
 
     req.auth = await tokenService.verify(match[1]);
     next();
