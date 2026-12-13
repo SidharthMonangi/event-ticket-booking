@@ -28,6 +28,12 @@ function serveEvents(initial: EventSummary[]) {
       events.push(event);
       return HttpResponse.json({ event }, { status: 201 });
     }),
+    http.put('/api/events/:id', async ({ params, request }) => {
+      const body = await record(request);
+      const index = events.findIndex((e) => e.id === params.id);
+      events[index] = { ...events[index]!, ...body };
+      return HttpResponse.json({ event: events[index] });
+    }),
   );
   return { events, requests };
 }
@@ -161,5 +167,47 @@ describe('creating an event', () => {
 
     expect(within(dialog).getByText('Enter a price such as 25 or 19.99.')).toBeInTheDocument();
     expect(requests).toEqual([]);
+  });
+});
+
+describe('editing an event', () => {
+  it('saves changes from a prefilled dialog, never sending seats', async () => {
+    signInAs('ADMIN');
+    const { requests } = serveEvents([anEvent()]);
+    renderRoutes(routes, '/admin');
+    const user = userEvent.setup();
+
+    await user.click(within(await rowFor('Jazz Night')).getByRole('button', { name: 'Edit' }));
+    const dialog = screen.getByRole('dialog', { name: 'Edit Jazz Night' });
+    const name = within(dialog).getByLabelText('Name');
+    const price = within(dialog).getByLabelText('Ticket price ($)');
+    expect(name).toHaveValue('Jazz Night');
+    expect(price).toHaveValue('25.00');
+    expect(within(dialog).queryByLabelText('Seats')).not.toBeInTheDocument();
+
+    await user.clear(name);
+    await user.type(name, 'Jazz Night Live');
+    await user.clear(price);
+    await user.type(price, '30');
+    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByText('Saved Jazz Night Live.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await rowFor('Jazz Night Live')).toBeInTheDocument();
+    expect(requests).toEqual([
+      {
+        method: 'PUT',
+        path: '/api/events/e1',
+        auth: expect.stringMatching(/^Bearer .+/),
+        body: {
+          eventCode: 'JAZZ-2030',
+          name: 'Jazz Night Live',
+          venue: 'Blue Note Hall',
+          category: 'concert',
+          dateTime: '2030-06-01T19:00:00.000Z',
+          ticketPrice: 3000,
+        },
+      },
+    ]);
   });
 });
