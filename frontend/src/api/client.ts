@@ -25,9 +25,13 @@ export class ApiError extends Error {
   }
 }
 
-/** A message fit to show the user for anything a call might throw. */
+/**
+ * A message fit to show the user for anything a call might throw. Field details are more useful
+ * than the generic "Invalid request body", so they win when present.
+ */
 export function errorMessage(caught: unknown): string {
-  return caught instanceof ApiError ? caught.message : 'Something went wrong. Please try again.';
+  if (!(caught instanceof ApiError)) return 'Something went wrong. Please try again.';
+  return caught.details.length > 0 ? caught.details.map((issue) => issue.message).join(' ') : caught.message;
 }
 
 /** Calls the backend's JSON API. Paths are relative (/api/...); see the Vite dev proxy. */
