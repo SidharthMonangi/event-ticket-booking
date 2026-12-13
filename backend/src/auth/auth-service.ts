@@ -1,7 +1,7 @@
 import { AuthenticationError, ConflictError } from '../shared/errors.js';
 import type { PasswordHasher } from './password-hasher.js';
 import type { TokenService } from './token-service.js';
-import { toPublicUser, type PublicUser } from './user.js';
+import { normalizeEmail, toPublicUser, type PublicUser } from './user.js';
 import type { UserRepository } from './user-repository.js';
 
 /** One message for every credential failure, so responses never reveal whether an email exists. */
@@ -31,7 +31,7 @@ export class AuthService {
   ) {}
 
   async register(input: RegisterInput): Promise<PublicUser> {
-    const email = input.email.toLowerCase();
+    const email = normalizeEmail(input.email);
     if (await this.users.findByEmail(email)) {
       throw new ConflictError('Email is already registered');
     }
@@ -46,7 +46,7 @@ export class AuthService {
   }
 
   async login(input: LoginInput): Promise<LoginResult> {
-    const user = await this.users.findByEmail(input.email.toLowerCase());
+    const user = await this.users.findByEmail(normalizeEmail(input.email));
     // Always run one password check, against a dummy hash when the email is unknown,
     // so response time cannot reveal which emails are registered.
     const passwordHash = user?.passwordHash ?? (await this.dummyPasswordHash());

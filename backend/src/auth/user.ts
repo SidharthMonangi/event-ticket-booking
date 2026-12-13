@@ -12,6 +12,11 @@ export interface User {
 /** What the API may expose about a user: everything except the password hash. */
 export type PublicUser = Omit<User, 'passwordHash'>;
 
+/** Emails are case-insensitive: register and login must normalise them the same way. */
+export function normalizeEmail(email: string): string {
+  return email.toLowerCase();
+}
+
 /** The one place a user is stripped of its password hash before leaving the service layer. */
 export function toPublicUser({ passwordHash: _passwordHash, ...publicUser }: User): PublicUser {
   return publicUser;
