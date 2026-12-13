@@ -28,4 +28,16 @@ describe('PrismaEventRepository', () => {
     );
     expect(await testPrisma.event.count()).toBe(1);
   });
+
+  // Simulates a concurrent update that passed the service's "code taken?" check.
+  it("rejects updating an event to another event's code with ConflictError, enforced by the database", async () => {
+    await repository.create(jazzNight);
+    const rock = await repository.create({ ...jazzNight, eventCode: 'ROCK-2030', name: 'Rock Night' });
+    const { seatsAvailable: _seats, ...rockChanges } = rock;
+
+    await expect(
+      repository.update(rock.id, { ...rockChanges, eventCode: 'JAZZ-2030' }),
+    ).rejects.toBeInstanceOf(ConflictError);
+    expect((await repository.findById(rock.id))?.eventCode).toBe('ROCK-2030');
+  });
 });
