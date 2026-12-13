@@ -22,4 +22,8 @@ export class EventService {
     }
     return this.events.create({ ...input, eventCode });
   }
+
+  async listUpcoming(): Promise<Event[]> {
+    throw new Error('Not implemented');
+  }
 }

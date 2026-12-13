@@ -4,4 +4,6 @@ import type { Event, NewEvent } from './event.js';
 export interface EventRepository {
   findByEventCode(eventCode: string): Promise<Event | null>;
   create(event: NewEvent): Promise<Event>;
+  /** Events starting strictly after `instant`, soonest first. */
+  findStartingAfter(instant: Date): Promise<Event[]>;
 }

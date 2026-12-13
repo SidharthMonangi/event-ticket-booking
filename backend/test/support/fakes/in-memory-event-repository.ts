@@ -16,6 +16,12 @@ export class InMemoryEventRepository implements EventRepository {
     return event;
   }
 
+  async findStartingAfter(instant: Date): Promise<Event[]> {
+    return [...this.eventsById.values()]
+      .filter((event) => event.dateTime.getTime() > instant.getTime())
+      .sort((a, b) => a.dateTime.getTime() - b.dateTime.getTime());
+  }
+
   /** Test helper: everything stored. */
   all(): Event[] {
     return [...this.eventsById.values()];

@@ -71,3 +71,20 @@ describe('EventService.create', () => {
     expect(event.dateTime).toEqual(new Date('2027-01-01T12:00:01Z'));
   });
 });
+
+describe('EventService.listUpcoming', () => {
+  it('returns only events starting after now, soonest first', async () => {
+    const { events, service } = setup();
+    // Seeded straight into the repository: the create rules would refuse the past ones.
+    const at = (eventCode: string, iso: string) =>
+      events.create({ ...jazzNight, eventCode, dateTime: new Date(iso) });
+    await at('PAST', '2026-12-31T12:00:00Z');
+    await at('STARTS-NOW', '2027-01-01T12:00:00Z');
+    await at('LATER', '2027-08-01T19:00:00Z');
+    await at('SOONER', '2027-02-01T19:00:00Z');
+
+    const upcoming = await service.listUpcoming();
+
+    expect(upcoming.map((event) => event.eventCode)).toEqual(['SOONER', 'LATER']);
+  });
+});
