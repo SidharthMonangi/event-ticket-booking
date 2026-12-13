@@ -27,4 +27,12 @@ describe('EventService.create', () => {
     expect(event).toEqual({ ...jazzNight, id: expect.any(String) });
     expect(events.all()).toEqual([event]);
   });
+
+  it('trims and uppercases the event code', async () => {
+    const { service } = setup();
+
+    const event = await service.create({ ...jazzNight, eventCode: '  jazz-2027 ' });
+
+    expect(event.eventCode).toBe('JAZZ-2027');
+  });
 });
