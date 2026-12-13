@@ -3,6 +3,18 @@ import { BusinessRuleError } from '../shared/errors.js';
 import type { Booking, BookingRequest, BookingWithEvent } from './booking.js';
 import type { BookingRepository } from './booking-repository.js';
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The event columns a booking is listed with (BookingEventSummary). */
+const EVENT_SUMMARY = {
+  id: true,
+  eventCode: true,
+  name: true,
+  venue: true,
+  category: true,
+  dateTime: true,
+} as const;
+
 /** BookingRepository backed by Postgres through Prisma. */
 export class PrismaBookingRepository implements BookingRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -29,23 +41,39 @@ export class PrismaBookingRepository implements BookingRepository {
     });
   }
 
-  async findById(_id: string): Promise<BookingWithEvent | null> {
-    throw new Error('Not implemented');
+  async findById(id: string): Promise<BookingWithEvent | null> {
+    // The id column is a Postgres uuid, which refuses other strings; such an id names no booking.
+    if (!UUID.test(id)) return null;
+    return this.prisma.booking.findUnique({
+      where: { id },
+      include: { event: { select: EVENT_SUMMARY } },
+    });
   }
 
-  async cancel(_id: string): Promise<Booking> {
-    throw new Error('Not implemented');
+  async cancel(id: string): Promise<Booking> {
+    return this.prisma.$transaction(async (tx) => {
+      // Conditional update: only a CONFIRMED booking flips, and the row lock makes concurrent
+      // cancels queue, so exactly one wins and the seats are returned once.
+      const flipped = await tx.booking.updateMany({
+        where: { id, status: 'CONFIRMED' },
+        data: { status: 'CANCELLED' },
+      });
+      if (flipped.count === 0) throw new BusinessRuleError('This booking is already cancelled');
+
+      const booking = await tx.booking.findUniqueOrThrow({ where: { id } });
+      await tx.event.update({
+        where: { id: booking.eventId },
+        data: { seatsAvailable: { increment: booking.tickets } },
+      });
+      return booking;
+    });
   }
 
   async findByUser(userId: string): Promise<BookingWithEvent[]> {
     return this.prisma.booking.findMany({
       where: { userId },
       orderBy: { bookedAt: 'desc' },
-      include: {
-        event: {
-          select: { id: true, eventCode: true, name: true, venue: true, category: true, dateTime: true },
-        },
-      },
+      include: { event: { select: EVENT_SUMMARY } },
     });
   }
 }

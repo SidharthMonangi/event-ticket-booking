@@ -15,6 +15,7 @@ export function createBookingRouter(bookingService: BookingService, tokenService
 
   router.post('/events/:id/book', signedIn, controller.book);
   router.get('/bookings/me', signedIn, controller.listMine);
+  router.post('/bookings/:id/cancel', signedIn, controller.cancel);
 
   return router;
 }
