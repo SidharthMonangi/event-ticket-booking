@@ -19,6 +19,12 @@ export function RequireAdmin() {
   return user.role === 'ADMIN' ? <Outlet /> : <Navigate to="/" replace />;
 }
 
+/** Sign-in and registration: a signed-in user has no use for them, so send them to the events page. */
+export function RedirectIfSignedIn() {
+  const { user } = useAuth();
+  return user ? <Navigate to="/" replace /> : <Outlet />;
+}
+
 /** Sends the visitor to /login, carrying the path they asked for so login can return them to it. */
 function RedirectToLogin() {
   const location = useLocation();

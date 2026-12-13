@@ -1,7 +1,13 @@
+import { createBrowserRouter, RouterProvider } from 'react-router';
+import { appRoutes } from './app-routes';
+import { AuthProvider } from './auth/auth-context';
+
+const router = createBrowserRouter(appRoutes);
+
 export function App() {
   return (
-    <main className="mx-auto max-w-5xl p-8">
-      <h1 className="text-2xl font-semibold">Event Ticket Booking</h1>
-    </main>
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   );
 }
