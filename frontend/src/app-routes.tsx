@@ -4,6 +4,7 @@ import { RegisterPage } from './auth/register-page';
 import { RedirectIfSignedIn, RequireAdmin, RequireAuth } from './auth/route-guards';
 import { AppShell } from './components/layout/app-shell';
 import { PageHeader } from './components/layout/page-header';
+import { EventsPage } from './events/events-page';
 import { NotFoundPage } from './pages/not-found-page';
 
 /**
@@ -25,7 +26,7 @@ export const appRoutes: RouteObject[] = [
       {
         element: <AppShell />,
         children: [
-          { path: '/', element: <PageHeader title="Upcoming events" /> },
+          { path: '/', element: <EventsPage /> },
           { path: '/bookings', element: <PageHeader title="My bookings" /> },
           {
             element: <RequireAdmin />,

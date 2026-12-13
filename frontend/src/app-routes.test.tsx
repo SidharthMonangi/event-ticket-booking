@@ -1,12 +1,19 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { appRoutes } from './app-routes';
 import { SESSION_KEY } from './auth/auth-context';
 import { renderRoutes } from './test/render';
+import { server } from './test/server';
 import { signInAs } from './test/session';
 
 describe('app routes', () => {
+  // The events page at / loads its list; these tests are about routing, so give it an empty one.
+  beforeEach(() => {
+    server.use(http.get('/api/events', () => HttpResponse.json({ events: [] })));
+  });
+
   it('sends a signed-out visitor to the sign-in page', () => {
     const { router } = renderRoutes(appRoutes, '/');
 
