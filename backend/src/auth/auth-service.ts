@@ -47,12 +47,11 @@ export class AuthService {
 
   async login(input: LoginInput): Promise<LoginResult> {
     const user = await this.users.findByEmail(input.email);
-    if (!user) {
-      // Spend the same hashing time as a real check so timing cannot reveal unknown emails.
-      await this.passwordHasher.verify(input.password, await this.dummyPasswordHash());
-      throw new AuthenticationError(INVALID_CREDENTIALS);
-    }
-    if (!(await this.passwordHasher.verify(input.password, user.passwordHash))) {
+    // Always run one password check, against a dummy hash when the email is unknown,
+    // so response time cannot reveal which emails are registered.
+    const passwordHash = user?.passwordHash ?? (await this.dummyPasswordHash());
+    const passwordMatches = await this.passwordHasher.verify(input.password, passwordHash);
+    if (!user || !passwordMatches) {
       throw new AuthenticationError(INVALID_CREDENTIALS);
     }
 
