@@ -1,6 +1,6 @@
 import { systemClock, type Clock } from '../shared/clock.js';
 import { BusinessRuleError, ConflictError, NotFoundError } from '../shared/errors.js';
-import type { Event, EventChanges, NewEvent } from './event.js';
+import { normalizeEventCode, type Event, type EventChanges, type NewEvent } from './event.js';
 import type { EventRepository } from './event-repository.js';
 
 export type CreateEventInput = NewEvent;
@@ -17,7 +17,7 @@ export class EventService {
       throw new BusinessRuleError('Event date and time must be in the future');
     }
 
-    const eventCode = input.eventCode.trim().toUpperCase();
+    const eventCode = normalizeEventCode(input.eventCode);
     if (await this.events.findByEventCode(eventCode)) {
       throw new ConflictError('Event code is already in use');
     }
@@ -28,7 +28,7 @@ export class EventService {
     const existing = await this.events.findById(id);
     if (!existing) throw new NotFoundError('Event not found');
 
-    const eventCode = input.eventCode.trim().toUpperCase();
+    const eventCode = normalizeEventCode(input.eventCode);
     const holder = await this.events.findByEventCode(eventCode);
     if (holder && holder.id !== id) {
       throw new ConflictError('Event code is already in use');

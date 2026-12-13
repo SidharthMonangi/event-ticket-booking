@@ -15,6 +15,11 @@ export interface Event {
   seatsAvailable: number;
 }
 
+/** Event codes are unique regardless of case or surrounding spaces, so store one canonical form. */
+export function normalizeEventCode(eventCode: string): string {
+  return eventCode.trim().toUpperCase();
+}
+
 /** Fields an admin supplies to create an event; the store assigns the id. */
 export type NewEvent = Omit<Event, 'id'>;
 
