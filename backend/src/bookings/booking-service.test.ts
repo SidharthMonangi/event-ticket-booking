@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest';
+import { InMemoryBookingRepository } from '../../test/support/fakes/in-memory-booking-repository.js';
+import { InMemoryEventRepository } from '../../test/support/fakes/in-memory-event-repository.js';
+import { BookingService } from './booking-service.js';
+
+const NOW = new Date('2027-01-01T12:00:00Z');
+const USER_ID = 'user-1';
+
+async function setup() {
+  const events = new InMemoryEventRepository();
+  const bookings = new InMemoryBookingRepository(events);
+  const service = new BookingService(events, bookings, () => NOW);
+  const event = await events.create({
+    eventCode: 'JAZZ-2027',
+    name: 'Jazz Night',
+    venue: 'Blue Note Hall',
+    category: 'concert',
+    dateTime: new Date('2027-06-01T19:00:00Z'),
+    ticketPrice: 2500,
+    seatsAvailable: 120,
+  });
+  const seatsLeft = async () => (await events.findById(event.id))?.seatsAvailable;
+  return { events, bookings, service, event, seatsLeft };
+}
+
+describe('BookingService.book', () => {
+  it('stores a confirmed booking priced at the current ticket price and takes the seats', async () => {
+    const { bookings, service, event, seatsLeft } = await setup();
+
+    const booking = await service.book(USER_ID, event.id, 3);
+
+    expect(booking).toEqual({
+      id: expect.any(String),
+      userId: USER_ID,
+      eventId: event.id,
+      tickets: 3,
+      totalPrice: 7500,
+      bookedAt: NOW,
+      status: 'CONFIRMED',
+    });
+    expect(bookings.all()).toEqual([booking]);
+    expect(await seatsLeft()).toBe(117);
+  });
+});

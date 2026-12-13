@@ -58,6 +58,11 @@ export class InMemoryEventRepository implements EventRepository {
     );
   }
 
+  /** Test helper: overwrite a stored event, e.g. its seats, as other fakes or a test need. */
+  save(event: Event): void {
+    this.eventsById.set(event.id, event);
+  }
+
   /** Test helper: everything stored. */
   all(): Event[] {
     return [...this.eventsById.values()];
