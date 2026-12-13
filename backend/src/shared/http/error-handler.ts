@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import {
   AuthenticationError,
+  BusinessRuleError,
   ConflictError,
   DomainError,
   ForbiddenError,
@@ -16,6 +17,7 @@ const DOMAIN_ERROR_RESPONSES: ReadonlyArray<[DomainErrorClass, number, ErrorCode
   [AuthenticationError, 401, 'UNAUTHORIZED'],
   [ForbiddenError, 403, 'FORBIDDEN'],
   [ConflictError, 409, 'CONFLICT'],
+  [BusinessRuleError, 422, 'BUSINESS_RULE_VIOLATION'],
 ];
 
 /**

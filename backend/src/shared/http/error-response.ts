@@ -8,6 +8,7 @@ export type ErrorCode =
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'CONFLICT'
+  | 'BUSINESS_RULE_VIOLATION'
   | 'INTERNAL_ERROR';
 
 /** The single JSON error shape every failing API response uses. */
