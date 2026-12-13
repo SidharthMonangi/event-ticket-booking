@@ -18,7 +18,7 @@ export class AuthService {
     const user = await this.users.create({
       name: input.name,
       email: input.email,
-      passwordHash: input.password,
+      passwordHash: await this.passwordHasher.hash(input.password),
       role: 'USER',
     });
     const { passwordHash: _passwordHash, ...publicUser } = user;
