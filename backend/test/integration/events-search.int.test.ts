@@ -63,4 +63,20 @@ describe('GET /api/events/search', () => {
   it('combines filters with AND', async () => {
     expect(await codesFor({ name: 'cup', venue: 'stadium' })).toEqual(['CUP-2030']);
   });
+
+  it('filters by category', async () => {
+    expect(await codesFor({ category: 'concert' })).toEqual(['JAZZ-2030', 'ROCK-2030']);
+  });
+
+  it('filters by an inclusive price range in cents', async () => {
+    expect(await codesFor({ minPrice: '2500', maxPrice: '8000' })).toEqual([
+      'CUP-2030',
+      'JAZZ-2030',
+      'ROCK-2030',
+    ]);
+  });
+
+  it('treats a price bound of 0 as a real bound (free events)', async () => {
+    expect(await codesFor({ maxPrice: '0' })).toEqual(['HAMLET-2030']);
+  });
 });
