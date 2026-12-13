@@ -167,4 +167,13 @@ describe('BookingService.cancel', () => {
     expect(bookings.all()).toEqual([cancelled]);
     expect(await seatsLeft()).toBe(120);
   });
+
+  it('rejects an unknown booking with NotFoundError', async () => {
+    const { service } = await setup();
+
+    const attempt = service.cancel(USER_ID, 'no-such-booking');
+
+    await expect(attempt).rejects.toBeInstanceOf(NotFoundError);
+    await expect(attempt).rejects.toThrow('Booking not found');
+  });
 });
