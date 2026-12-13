@@ -43,7 +43,12 @@ export class AuthService {
     return publicUser;
   }
 
-  async login(_input: LoginInput): Promise<LoginResult> {
-    throw new Error('Not implemented');
+  async login(input: LoginInput): Promise<LoginResult> {
+    const user = await this.users.findByEmail(input.email);
+    if (!user) throw new Error('Unknown email');
+
+    const token = await this.tokenService.issue(user);
+    const { passwordHash: _passwordHash, ...publicUser } = user;
+    return { token, user: publicUser };
   }
 }
