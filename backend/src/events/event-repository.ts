@@ -1,4 +1,4 @@
-import type { Event, EventChanges, NewEvent } from './event.js';
+import type { Event, EventChanges, EventSearchCriteria, NewEvent } from './event.js';
 
 /** Persistence port for events; the service depends on this, never on Prisma. */
 export interface EventRepository {
@@ -10,4 +10,6 @@ export interface EventRepository {
   delete(id: string): Promise<void>;
   /** Events starting strictly after `instant`, soonest first. */
   findStartingAfter(instant: Date): Promise<Event[]>;
+  /** Events starting strictly after `instant` that match every given criterion, soonest first. */
+  search(criteria: EventSearchCriteria, instant: Date): Promise<Event[]>;
 }

@@ -34,3 +34,16 @@ export const createEventSchema = z.strictObject({
  * and add-seats), so sending seatsAvailable is an unknown field and rejected.
  */
 export const updateEventSchema = createEventSchema.omit({ seatsAvailable: true });
+
+/** An optional text filter; blank means "no filter" rather than "match nothing". */
+const optionalText = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => (value ? value : undefined));
+
+/** Query string for GET /api/events/search. Strict, so a misspelt filter is reported, not ignored. */
+export const searchEventsSchema = z.strictObject({
+  name: optionalText,
+  venue: optionalText,
+});

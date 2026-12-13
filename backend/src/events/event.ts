@@ -23,5 +23,11 @@ export function normalizeEventCode(eventCode: string): string {
 /** Fields an admin supplies to create an event; the store assigns the id. */
 export type NewEvent = Omit<Event, 'id'>;
 
+/** Optional search filters, combined with AND. Text matches are partial and case-insensitive. */
+export interface EventSearchCriteria {
+  name?: string;
+  venue?: string;
+}
+
 /** Fields an admin may replace on update. Seats change only through bookings and add-seats. */
 export type EventChanges = Omit<NewEvent, 'seatsAvailable'>;

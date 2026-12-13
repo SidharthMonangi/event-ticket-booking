@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import type { Event, EventChanges, NewEvent } from '../../../src/events/event.js';
+import type {
+  Event,
+  EventChanges,
+  EventSearchCriteria,
+  NewEvent,
+} from '../../../src/events/event.js';
 import type { EventRepository } from '../../../src/events/event-repository.js';
 
 /** Test double for EventRepository: same contract, stored in a Map, no database. */
@@ -36,6 +41,14 @@ export class InMemoryEventRepository implements EventRepository {
     return [...this.eventsById.values()]
       .filter((event) => event.dateTime.getTime() > instant.getTime())
       .sort((a, b) => a.dateTime.getTime() - b.dateTime.getTime());
+  }
+
+  async search(criteria: EventSearchCriteria, instant: Date): Promise<Event[]> {
+    const contains = (value: string, part?: string) =>
+      part === undefined || value.toLowerCase().includes(part.toLowerCase());
+    return (await this.findStartingAfter(instant)).filter(
+      (event) => contains(event.name, criteria.name) && contains(event.venue, criteria.venue),
+    );
   }
 
   /** Test helper: everything stored. */

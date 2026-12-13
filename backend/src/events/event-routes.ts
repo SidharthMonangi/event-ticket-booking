@@ -12,6 +12,7 @@ export function createEventRouter(eventService: EventService, tokenService: Toke
   // Every events route needs a signed-in caller; writes additionally need an admin.
   router.use(authenticate(tokenService));
   router.get('/', controller.listUpcoming);
+  router.get('/search', controller.search);
   router.post('/', requireRole('ADMIN'), controller.create);
   router.put('/:id', requireRole('ADMIN'), controller.update);
   router.delete('/:id', requireRole('ADMIN'), controller.delete);

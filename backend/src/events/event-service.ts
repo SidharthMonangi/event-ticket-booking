@@ -1,6 +1,12 @@
 import { systemClock, type Clock } from '../shared/clock.js';
 import { BusinessRuleError, ConflictError, NotFoundError } from '../shared/errors.js';
-import { normalizeEventCode, type Event, type EventChanges, type NewEvent } from './event.js';
+import {
+  normalizeEventCode,
+  type Event,
+  type EventChanges,
+  type EventSearchCriteria,
+  type NewEvent,
+} from './event.js';
 import type { EventRepository } from './event-repository.js';
 
 export type CreateEventInput = NewEvent;
@@ -57,5 +63,10 @@ export class EventService {
   /** Events that have not started yet, soonest first; sold-out events are included. */
   async listUpcoming(): Promise<Event[]> {
     return this.events.findStartingAfter(this.clock());
+  }
+
+  /** Searches upcoming events only (the agreed scope), soonest first. */
+  async search(criteria: EventSearchCriteria): Promise<Event[]> {
+    return this.events.search(criteria, this.clock());
   }
 }
