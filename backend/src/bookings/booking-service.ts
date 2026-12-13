@@ -28,6 +28,8 @@ export class BookingService {
   }
 
   async cancel(_userId: string, bookingId: string): Promise<Booking> {
+    const booking = await this.bookings.findById(bookingId);
+    if (!booking) throw new NotFoundError('Booking not found');
     return this.bookings.cancel(bookingId);
   }
 
