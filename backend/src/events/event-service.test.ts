@@ -199,4 +199,13 @@ describe('EventService.addSeats', () => {
     expect(updated).toEqual({ ...event, seatsAvailable: 170 });
     expect(await events.findById(event.id)).toEqual(updated);
   });
+
+  it('rejects an unknown event with NotFoundError', async () => {
+    const { service } = setup();
+
+    const attempt = service.addSeats('00000000-0000-4000-8000-000000000000', 5);
+
+    await expect(attempt).rejects.toBeInstanceOf(NotFoundError);
+    await expect(attempt).rejects.toThrow('Event not found');
+  });
 });
