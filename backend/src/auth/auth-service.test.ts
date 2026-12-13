@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FakePasswordHasher } from '../../test/support/fakes/fake-password-hasher.js';
 import { FakeTokenService } from '../../test/support/fakes/fake-token-service.js';
 import { InMemoryUserRepository } from '../../test/support/fakes/in-memory-user-repository.js';
-import { ConflictError } from '../shared/errors.js';
+import { AuthenticationError, ConflictError } from '../shared/errors.js';
 import { AuthService } from './auth-service.js';
 
 function setup() {
@@ -85,5 +85,18 @@ describe('AuthService.login', () => {
       createdAt: expect.any(Date),
     });
     expect(result.token).toBe(`token-for:${result.user.id}:USER`);
+  });
+
+  it('rejects an unknown email with AuthenticationError, still running a password check', async () => {
+    const { service, passwordHasher } = await setupWithRegisteredUser();
+    passwordHasher.verifyCalls = 0;
+
+    const attempt = service.login({ email: 'nobody@example.com', password: 'correct-horse' });
+
+    await expect(attempt).rejects.toBeInstanceOf(AuthenticationError);
+    await expect(attempt).rejects.toThrow('Invalid email or password');
+    // Comparing against a dummy hash keeps response time the same as for a wrong password,
+    // so timing cannot reveal which emails are registered.
+    expect(passwordHasher.verifyCalls).toBe(1);
   });
 });

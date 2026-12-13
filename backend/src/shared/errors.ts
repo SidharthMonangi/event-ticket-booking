@@ -12,6 +12,9 @@ export abstract class DomainError extends Error {
 /** The request clashes with existing state, e.g. a unique email or event code (HTTP 409). */
 export class ConflictError extends DomainError {}
 
+/** Credentials or token are missing, wrong or expired (HTTP 401). */
+export class AuthenticationError extends DomainError {}
+
 /** One problem with one input field; `path` is dot-separated, e.g. "email". */
 export interface ValidationIssue {
   path: string;
