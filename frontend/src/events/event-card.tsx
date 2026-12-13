@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { EventCategory, EventSummary } from './events-api';
-import { formatEventDate, formatPrice, seatsLabel } from './format';
+import { categoryLabel, formatEventDate, formatPrice, seatsLabel } from './format';
 
 const CATEGORY_STYLES: Record<EventCategory, string> = {
   concert: 'bg-fuchsia-50 text-fuchsia-700 ring-fuchsia-600/15',
@@ -8,10 +8,6 @@ const CATEGORY_STYLES: Record<EventCategory, string> = {
   sports: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   theatre: 'bg-amber-50 text-amber-800 ring-amber-600/20',
 };
-
-export function categoryLabel(category: EventCategory): string {
-  return category.charAt(0).toUpperCase() + category.slice(1);
-}
 
 /** One event in the list. `actions` is the card's footer, e.g. the booking controls. */
 export function EventCard({ event, actions }: { event: EventSummary; actions?: ReactNode }) {

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, type ReactNode } from 'react';
 
 interface ModalProps {
   title: string;
@@ -12,17 +12,19 @@ interface ModalProps {
  */
 export function Modal({ title, onClose, children }: ModalProps) {
   const titleId = useId();
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
 
   useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCloseRef.current();
+      if (event.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [onClose]);
+
+  // Runs once: remember what had focus when the dialog opened, and give it back on close.
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     return () => {
-      document.removeEventListener('keydown', closeOnEscape);
       if (opener?.isConnected) opener.focus();
     };
   }, []);

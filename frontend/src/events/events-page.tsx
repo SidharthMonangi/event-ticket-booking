@@ -8,8 +8,8 @@ import { Notice } from '../components/ui/notice';
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/states';
 import { EventCard } from './event-card';
 import type { EventSummary } from './events-api';
-import { hasFilters, SearchFilters } from './search-filters';
-import { eventsApiPath } from './search-params';
+import { SearchFilters } from './search-filters';
+import { eventsApiPath, hasFilters } from './search-params';
 
 export function EventsPage() {
   const [params] = useSearchParams();

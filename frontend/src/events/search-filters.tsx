@@ -3,10 +3,10 @@ import { useSearchParams } from 'react-router';
 import { Button } from '../components/ui/button';
 import { SelectField } from '../components/ui/select-field';
 import { TextField } from '../components/ui/text-field';
-import { categoryLabel } from './event-card';
 import { EVENT_CATEGORIES } from './events-api';
+import { categoryLabel } from './format';
+import { FILTER_KEYS, hasFilters } from './search-params';
 
-export const FILTER_KEYS = ['name', 'venue', 'category', 'from', 'to', 'minPrice', 'maxPrice'] as const;
 type FilterKey = (typeof FILTER_KEYS)[number];
 type Filters = Record<FilterKey, string>;
 
@@ -14,10 +14,6 @@ const CATEGORY_OPTIONS = [
   { value: '', label: 'All categories' },
   ...EVENT_CATEGORIES.map((category) => ({ value: category, label: categoryLabel(category) })),
 ];
-
-export function hasFilters(params: URLSearchParams): boolean {
-  return FILTER_KEYS.some((key) => params.get(key)?.trim());
-}
 
 /**
  * The search form. The URL is the source of truth: the form starts from it, and Search writes

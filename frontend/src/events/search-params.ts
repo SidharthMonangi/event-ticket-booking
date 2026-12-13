@@ -1,5 +1,12 @@
 import { EVENT_CATEGORIES, type EventCategory } from './events-api';
 
+/** Every filter the events page keeps in its URL. */
+export const FILTER_KEYS = ['name', 'venue', 'category', 'from', 'to', 'minPrice', 'maxPrice'] as const;
+
+export function hasFilters(params: URLSearchParams): boolean {
+  return FILTER_KEYS.some((key) => params.get(key)?.trim());
+}
+
 /**
  * Filters live in the page URL in human terms (dates as YYYY-MM-DD, prices in dollars), so a
  * search can be bookmarked, shared and stepped through with Back. This translates them into the
