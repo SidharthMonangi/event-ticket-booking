@@ -93,4 +93,41 @@ describe('GET /api/events/search', () => {
   it('still excludes past events when "from" is in the past', async () => {
     expect(await codesFor({ from: '2019-01-01T00:00:00Z', name: 'jazz' })).toEqual(['JAZZ-2030']);
   });
+
+  it('treats a blank text filter as no filter', async () => {
+    expect(await codesFor({ name: '   ' })).toHaveLength(5);
+  });
+
+  it('responds 401 without a token', async () => {
+    const response = await request(app).get('/api/events/search');
+
+    expect(response.status).toBe(401);
+  });
+
+  it.each([
+    ['category is unknown', { category: 'opera' }, 'category'],
+    ['minPrice is not whole cents', { minPrice: '25.50' }, 'minPrice'],
+    ['maxPrice is negative', { maxPrice: '-1' }, 'maxPrice'],
+    ['from is not a date', { from: 'tomorrow' }, 'from'],
+    ['to has no time zone offset', { to: '2030-06-01T19:00:00' }, 'to'],
+    ['minPrice is above maxPrice', { minPrice: '5000', maxPrice: '1000' }, 'minPrice'],
+    ['from is after to', { from: '2030-08-01T00:00:00Z', to: '2030-07-01T00:00:00Z' }, 'from'],
+    ['an unknown parameter is sent', { city: 'Pune' }, 'city'],
+  ])('responds 400 VALIDATION_ERROR when %s', async (_case, query, path) => {
+    const response = await search(query);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(response.body.error.details).toEqual(
+      expect.arrayContaining([expect.objectContaining({ path })]),
+    );
+  });
+
+  it('responds 400 when a parameter is repeated', async () => {
+    const response = await request(app)
+      .get('/api/events/search?category=concert&category=sports')
+      .set('Authorization', await bearerFor('USER'));
+
+    expect(response.status).toBe(400);
+  });
 });
