@@ -4,21 +4,26 @@ import { useApiQuery } from '../api/use-api-query';
 import { useAuth } from '../auth/auth-context';
 import { PageHeader } from '../components/layout/page-header';
 import { Button } from '../components/ui/button';
+import { ConfirmDialog } from '../components/ui/confirm-dialog';
 import { Notice } from '../components/ui/notice';
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/states';
 import type { EventSummary } from '../events/events-api';
 import { categoryLabel, formatEventDate, formatPrice } from '../events/format';
+import { AddSeatsDialog } from './add-seats-dialog';
 import { EMPTY_EVENT_FORM, formFromEvent, type EventBody } from './event-form';
 import { EventFormDialog } from './event-form-dialog';
 
-type Dialog = { kind: 'create' } | { kind: 'edit'; event: EventSummary } | null;
+type RowAction = 'edit' | 'add-seats' | 'delete';
+type Dialog = { kind: 'create' } | { kind: RowAction; event: EventSummary } | null;
 
 export function AdminEventsPage() {
   const { token } = useAuth();
   const query = useApiQuery<{ events: EventSummary[] }>('/api/events');
   const [dialog, setDialog] = useState<Dialog>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const close = () => setDialog(null);
 
+  /** After any successful change: close the dialog, say what happened, refresh in place. */
   function done(message: string) {
     setDialog(null);
     setNotice(message);
@@ -35,6 +40,16 @@ export function AdminEventsPage() {
     done(`Saved ${body.name.trim()}.`);
   }
 
+  async function remove(event: EventSummary) {
+    await apiRequest(`/api/events/${event.id}`, { method: 'DELETE', token });
+    done(`Deleted ${event.name}.`);
+  }
+
+  async function addSeats(event: EventSummary, seats: number) {
+    await apiRequest(`/api/events/${event.id}/add-seats`, { method: 'POST', body: { seats }, token });
+    done(`Added ${seats === 1 ? '1 seat' : `${seats} seats`} to ${event.name}.`);
+  }
+
   return (
     <>
       <PageHeader
@@ -49,7 +64,7 @@ export function AdminEventsPage() {
         <EmptyState title="No upcoming events">Create one with “New event”.</EmptyState>
       )}
       {query.status === 'success' && query.data.events.length > 0 && (
-        <EventsTable events={query.data.events} onEdit={(event) => setDialog({ kind: 'edit', event })} />
+        <EventsTable events={query.data.events} onAction={(kind, event) => setDialog({ kind, event })} />
       )}
 
       {dialog?.kind === 'create' && (
@@ -59,7 +74,7 @@ export function AdminEventsPage() {
           initial={EMPTY_EVENT_FORM}
           withSeats
           submit={create}
-          onClose={() => setDialog(null)}
+          onClose={close}
         />
       )}
       {dialog?.kind === 'edit' && (
@@ -69,8 +84,23 @@ export function AdminEventsPage() {
           initial={formFromEvent(dialog.event)}
           withSeats={false}
           submit={(body) => update(dialog.event, body)}
-          onClose={() => setDialog(null)}
+          onClose={close}
         />
+      )}
+      {dialog?.kind === 'add-seats' && (
+        <AddSeatsDialog event={dialog.event} addSeats={(seats) => addSeats(dialog.event, seats)} onClose={close} />
+      )}
+      {dialog?.kind === 'delete' && (
+        <ConfirmDialog
+          title={`Delete ${dialog.event.name}?`}
+          confirmLabel="Delete event"
+          busyLabel="Deleting…"
+          keepLabel="Keep event"
+          onConfirm={() => remove(dialog.event)}
+          onClose={close}
+        >
+          It will disappear from the events list. An event that already has bookings cannot be deleted.
+        </ConfirmDialog>
       )}
     </>
   );
@@ -78,10 +108,10 @@ export function AdminEventsPage() {
 
 interface EventsTableProps {
   events: EventSummary[];
-  onEdit: (event: EventSummary) => void;
+  onAction: (action: RowAction, event: EventSummary) => void;
 }
 
-function EventsTable({ events, onEdit }: EventsTableProps) {
+function EventsTable({ events, onAction }: EventsTableProps) {
   return (
     <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-xs">
       <table className="w-full min-w-[46rem] text-left text-sm">
@@ -113,13 +143,17 @@ function EventsTable({ events, onEdit }: EventsTableProps) {
               </td>
               <td className="px-4 py-3">
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" className="px-3 py-1.5" onClick={() => onEdit(event)}>
+                  <Button variant="ghost" className="px-3 py-1.5" onClick={() => onAction('edit', event)}>
                     Edit
                   </Button>
-                  <Button variant="ghost" className="px-3 py-1.5">
+                  <Button variant="ghost" className="px-3 py-1.5" onClick={() => onAction('add-seats', event)}>
                     Add seats
                   </Button>
-                  <Button variant="ghost" className="px-3 py-1.5 text-danger hover:text-danger">
+                  <Button
+                    variant="ghost"
+                    className="px-3 py-1.5 text-danger hover:text-danger"
+                    onClick={() => onAction('delete', event)}
+                  >
                     Delete
                   </Button>
                 </div>
