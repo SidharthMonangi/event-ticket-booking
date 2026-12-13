@@ -27,3 +27,26 @@ model User {
 
   @@map("users")
 }
+
+enum EventCategory {
+  concert
+  conference
+  sports
+  theatre
+
+  @@map("event_category")
+}
+
+model Event {
+  id             String        @id @default(uuid()) @db.Uuid
+  eventCode      String        @map("event_code")
+  name           String
+  venue          String
+  category       EventCategory
+  dateTime       DateTime      @map("date_time") @db.Timestamptz(3)
+  /// Price of one ticket in integer cents.
+  ticketPrice    Int           @map("ticket_price")
+  seatsAvailable Int           @map("seats_available")
+
+  @@map("events")
+}

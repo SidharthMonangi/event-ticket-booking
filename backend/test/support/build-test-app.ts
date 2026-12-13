@@ -4,6 +4,8 @@ import { AuthService } from '../../src/auth/auth-service.js';
 import { BcryptPasswordHasher } from '../../src/auth/bcrypt-password-hasher.js';
 import { JwtTokenService } from '../../src/auth/jwt-token-service.js';
 import { PrismaUserRepository } from '../../src/auth/prisma-user-repository.js';
+import { EventService } from '../../src/events/event-service.js';
+import { PrismaEventRepository } from '../../src/events/prisma-event-repository.js';
 import { testPrisma } from './database.js';
 
 /** Lowest bcrypt cost: real hashing, but fast enough for a test suite. */
@@ -21,6 +23,7 @@ export function buildTestApp(overrides: Partial<AppDependencies> = {}): Express 
       new BcryptPasswordHasher(TEST_BCRYPT_COST),
       new JwtTokenService(TEST_JWT_SECRET),
     ),
+    eventService: new EventService(new PrismaEventRepository(testPrisma)),
   };
   return createApp({ ...defaults, ...overrides });
 }
