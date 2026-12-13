@@ -15,6 +15,9 @@ export class ConflictError extends DomainError {}
 /** Credentials or token are missing, wrong or expired (HTTP 401). */
 export class AuthenticationError extends DomainError {}
 
+/** The caller is known but not allowed to do this, e.g. a non-admin creating events (HTTP 403). */
+export class ForbiddenError extends DomainError {}
+
 /** One problem with one input field; `path` is dot-separated, e.g. "email". */
 export interface ValidationIssue {
   path: string;
