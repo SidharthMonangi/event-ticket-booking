@@ -1,5 +1,11 @@
 import type { NextFunction, Request, Response } from 'express';
-import { AuthenticationError, ConflictError, DomainError, ValidationError } from '../errors.js';
+import {
+  AuthenticationError,
+  ConflictError,
+  DomainError,
+  ForbiddenError,
+  ValidationError,
+} from '../errors.js';
 import { sendError, type ErrorCode } from './error-response.js';
 
 type DomainErrorClass = abstract new (...args: never[]) => DomainError;
@@ -8,6 +14,7 @@ type DomainErrorClass = abstract new (...args: never[]) => DomainError;
 const DOMAIN_ERROR_RESPONSES: ReadonlyArray<[DomainErrorClass, number, ErrorCode]> = [
   [ValidationError, 400, 'VALIDATION_ERROR'],
   [AuthenticationError, 401, 'UNAUTHORIZED'],
+  [ForbiddenError, 403, 'FORBIDDEN'],
   [ConflictError, 409, 'CONFLICT'],
 ];
 

@@ -5,6 +5,7 @@ import type { ValidationIssue } from '../errors.js';
 export type ErrorCode =
   | 'VALIDATION_ERROR'
   | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'CONFLICT'
   | 'INTERNAL_ERROR';
