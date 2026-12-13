@@ -1,6 +1,6 @@
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { BusinessRuleError } from '../shared/errors.js';
-import type { Booking, BookingRequest } from './booking.js';
+import type { Booking, BookingRequest, BookingWithEvent } from './booking.js';
 import type { BookingRepository } from './booking-repository.js';
 
 /** BookingRepository backed by Postgres through Prisma. */
@@ -27,5 +27,9 @@ export class PrismaBookingRepository implements BookingRepository {
         data: { userId, eventId, tickets, totalPrice: ticketPrice * tickets, bookedAt },
       });
     });
+  }
+
+  async findByUser(_userId: string): Promise<BookingWithEvent[]> {
+    throw new Error('Not implemented');
   }
 }

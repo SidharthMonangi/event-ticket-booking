@@ -1,7 +1,7 @@
 import type { EventRepository } from '../events/event-repository.js';
 import { systemClock, type Clock } from '../shared/clock.js';
 import { BusinessRuleError, NotFoundError } from '../shared/errors.js';
-import type { Booking } from './booking.js';
+import type { Booking, MyBooking } from './booking.js';
 import type { BookingRepository } from './booking-repository.js';
 
 export class BookingService {
@@ -25,6 +25,10 @@ export class BookingService {
 
     // These checks give clear errors; bookSeats re-checks atomically, so a race cannot oversell.
     return this.bookings.bookSeats({ userId, eventId, tickets, bookedAt: now });
+  }
+
+  async listMine(_userId: string): Promise<MyBooking[]> {
+    throw new Error('Not implemented');
   }
 }
 

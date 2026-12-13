@@ -1,4 +1,4 @@
-import type { Booking, BookingRequest } from './booking.js';
+import type { Booking, BookingRequest, BookingWithEvent } from './booking.js';
 
 /** Persistence port for bookings; the service depends on this, never on Prisma. */
 export interface BookingRepository {
@@ -8,4 +8,6 @@ export interface BookingRepository {
    * ticket price. Throws BusinessRuleError if the seats are no longer there (a lost race).
    */
   bookSeats(request: BookingRequest): Promise<Booking>;
+  /** The user's bookings of any status, newest first, each with its event summary. */
+  findByUser(userId: string): Promise<BookingWithEvent[]>;
 }

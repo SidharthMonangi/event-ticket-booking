@@ -99,3 +99,53 @@ describe('BookingService.book', () => {
     await expect(service.book(USER_ID, event.id, 1)).rejects.toThrow('This event is sold out');
   });
 });
+
+describe('BookingService.listMine', () => {
+  it("returns only the caller's bookings, newest first, with the event and whether each can be cancelled", async () => {
+    const { events, bookings, service, event } = await setup();
+    const past = await events.create({
+      ...event,
+      eventCode: 'PAST-2026',
+      name: 'Last Year Gala',
+      dateTime: new Date('2026-12-31T19:00:00Z'),
+    });
+    // Booked back when the event was still ahead, straight through the repository.
+    const pastBooking = await bookings.bookSeats({
+      userId: USER_ID,
+      eventId: past.id,
+      tickets: 1,
+      bookedAt: new Date('2026-12-01T10:00:00Z'),
+    });
+    const upcoming = await service.book(USER_ID, event.id, 2);
+    const cancelled = await bookings.bookSeats({
+      userId: USER_ID,
+      eventId: event.id,
+      tickets: 1,
+      bookedAt: new Date('2026-12-15T10:00:00Z'),
+    });
+    bookings.save({ ...cancelled, status: 'CANCELLED' });
+    await service.book('someone-else', event.id, 1);
+
+    const mine = await service.listMine(USER_ID);
+
+    const summary = (e: typeof event) => ({
+      id: e.id,
+      eventCode: e.eventCode,
+      name: e.name,
+      venue: e.venue,
+      category: e.category,
+      dateTime: e.dateTime,
+    });
+    expect(mine).toEqual([
+      { ...upcoming, event: summary(event), cancellable: true },
+      { ...cancelled, status: 'CANCELLED', event: summary(event), cancellable: false },
+      { ...pastBooking, event: summary(past), cancellable: false },
+    ]);
+  });
+
+  it('returns an empty list for a user with no bookings', async () => {
+    const { service } = await setup();
+
+    expect(await service.listMine(USER_ID)).toEqual([]);
+  });
+});

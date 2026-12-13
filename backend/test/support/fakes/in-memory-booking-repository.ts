@@ -1,5 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import type { Booking, BookingRequest } from '../../../src/bookings/booking.js';
+import type {
+  Booking,
+  BookingRequest,
+  BookingWithEvent,
+} from '../../../src/bookings/booking.js';
 import type { BookingRepository } from '../../../src/bookings/booking-repository.js';
 import { BusinessRuleError } from '../../../src/shared/errors.js';
 import type { InMemoryEventRepository } from './in-memory-event-repository.js';
@@ -28,6 +32,25 @@ export class InMemoryBookingRepository implements BookingRepository {
     };
     this.bookingsById.set(booking.id, booking);
     return booking;
+  }
+
+  async findByUser(userId: string): Promise<BookingWithEvent[]> {
+    const mine = this.all()
+      .filter((booking) => booking.userId === userId)
+      .sort((a, b) => b.bookedAt.getTime() - a.bookedAt.getTime());
+    return Promise.all(
+      mine.map(async (booking) => {
+        const event = await this.events.findById(booking.eventId);
+        if (!event) throw new Error(`Fake has no event ${booking.eventId}`);
+        const { id, eventCode, name, venue, category, dateTime } = event;
+        return { ...booking, event: { id, eventCode, name, venue, category, dateTime } };
+      }),
+    );
+  }
+
+  /** Test helper: overwrite a stored booking, e.g. to mark it cancelled. */
+  save(booking: Booking): void {
+    this.bookingsById.set(booking.id, booking);
   }
 
   /** Test helper: everything stored. */
