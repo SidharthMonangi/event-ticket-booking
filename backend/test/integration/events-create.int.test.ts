@@ -62,6 +62,38 @@ describe('POST /api/events', () => {
     expect(await testPrisma.event.count()).toBe(0);
   });
 
+  it('responds 409 CONFLICT when the event code is already in use, in any letter case', async () => {
+    const admin = await bearerFor('ADMIN');
+    await request(app).post('/api/events').set('Authorization', admin).send(jazzNight);
+
+    const response = await request(app)
+      .post('/api/events')
+      .set('Authorization', admin)
+      .send({ ...jazzNight, eventCode: 'JAZZ-2030', name: 'Another Jazz Night' });
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({
+      error: { code: 'CONFLICT', message: 'Event code is already in use' },
+    });
+    expect(await testPrisma.event.count()).toBe(1);
+  });
+
+  it('responds 422 BUSINESS_RULE_VIOLATION when the date and time is in the past', async () => {
+    const response = await request(app)
+      .post('/api/events')
+      .set('Authorization', await bearerFor('ADMIN'))
+      .send({ ...jazzNight, dateTime: '2020-01-01T19:00:00Z' });
+
+    expect(response.status).toBe(422);
+    expect(response.body).toEqual({
+      error: {
+        code: 'BUSINESS_RULE_VIOLATION',
+        message: 'Event date and time must be in the future',
+      },
+    });
+    expect(await testPrisma.event.count()).toBe(0);
+  });
+
   it.each([
     ['eventCode is too short', { eventCode: 'AB' }, 'eventCode'],
     ['eventCode has a space', { eventCode: 'JAZZ 2030' }, 'eventCode'],
