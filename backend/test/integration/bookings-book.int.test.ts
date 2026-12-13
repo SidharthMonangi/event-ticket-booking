@@ -68,4 +68,61 @@ describe('POST /api/events/:id/book', () => {
     expect(response.status).toBe(401);
     expect(await seatsLeft()).toBe(120);
   });
+
+  async function book(body: unknown, id = eventId) {
+    const { authorization } = await createUser();
+    return request(app).post(`/api/events/${id}/book`).set('Authorization', authorization).send(body as object);
+  }
+
+  const bookingCount = () => testPrisma.booking.count();
+
+  it.each([
+    ['tickets is zero', { tickets: 0 }],
+    ['tickets is negative', { tickets: -2 }],
+    ['tickets is a fraction', { tickets: 1.5 }],
+    ['tickets is a string', { tickets: '2' }],
+    ['tickets is missing', {}],
+    ['an unknown field is sent', { tickets: 1, userId: 'someone-else' }],
+  ])('responds 400 VALIDATION_ERROR and keeps the seats when %s', async (_case, body) => {
+    const response = await book(body);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(await seatsLeft()).toBe(120);
+    expect(await bookingCount()).toBe(0);
+  });
+
+  it.each([
+    ['an unknown id', '00000000-0000-4000-8000-000000000000'],
+    ['a malformed id', 'not-a-uuid'],
+  ])('responds 404 NOT_FOUND for %s', async (_case, id) => {
+    const response = await book({ tickets: 1 }, id);
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: { code: 'NOT_FOUND', message: 'Event not found' } });
+  });
+
+  it('responds 422 with what is left when more tickets are asked for than seats remain', async () => {
+    const response = await book({ tickets: 121 });
+
+    expect(response.status).toBe(422);
+    expect(response.body).toEqual({
+      error: { code: 'BUSINESS_RULE_VIOLATION', message: 'Only 120 seats are available' },
+    });
+    expect(await seatsLeft()).toBe(120);
+    expect(await bookingCount()).toBe(0);
+  });
+
+  it('responds 422 when the event has already started', async () => {
+    await testPrisma.event.update({
+      where: { id: eventId },
+      data: { dateTime: new Date('2020-01-01T00:00:00Z') },
+    });
+
+    const response = await book({ tickets: 1 });
+
+    expect(response.status).toBe(422);
+    expect(response.body.error.message).toBe('This event has already started');
+    expect(await seatsLeft()).toBe(120);
+  });
 });
