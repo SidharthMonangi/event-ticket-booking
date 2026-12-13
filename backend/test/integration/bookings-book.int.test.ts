@@ -125,4 +125,26 @@ describe('POST /api/events/:id/book', () => {
     expect(response.body.error.message).toBe('This event has already started');
     expect(await seatsLeft()).toBe(120);
   });
+
+  it('keeps the booked total when an admin later changes the ticket price', async () => {
+    const booked = await book({ tickets: 2 });
+    expect(booked.body.booking.totalPrice).toBe(5000);
+
+    const priceChange = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('Authorization', (await createUser('ADMIN')).authorization)
+      .send({
+        eventCode: 'JAZZ-2030',
+        name: 'Jazz Night',
+        venue: 'Blue Note Hall',
+        category: 'concert',
+        dateTime: '2030-06-01T19:00:00.000Z',
+        ticketPrice: 9900,
+      });
+    expect(priceChange.status).toBe(200);
+
+    const stored = await testPrisma.booking.findUniqueOrThrow({ where: { id: booked.body.booking.id } });
+    expect(stored.totalPrice).toBe(5000);
+    expect((await book({ tickets: 1 })).body.booking.totalPrice).toBe(9900);
+  });
 });
