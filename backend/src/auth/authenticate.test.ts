@@ -36,4 +36,27 @@ describe('authenticate', () => {
     expect(response.status).toBe(401);
     expect(response.body).toEqual(authenticationRequired);
   });
+
+  it('responds 401 when the Bearer token cannot be verified', async () => {
+    const { app } = buildGuardedApp();
+
+    const response = await request(app)
+      .get('/protected')
+      .set('Authorization', 'Bearer not-a-valid-token');
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({
+      error: { code: 'UNAUTHORIZED', message: 'Invalid or expired token' },
+    });
+  });
+
+  it("passes a valid token's claims on to the route as req.auth", async () => {
+    const { app, tokens } = buildGuardedApp();
+    const token = await tokens.issue({ id: 'user-123', role: 'USER' });
+
+    const response = await request(app).get('/protected').set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ auth: { userId: 'user-123', role: 'USER' } });
+  });
 });
