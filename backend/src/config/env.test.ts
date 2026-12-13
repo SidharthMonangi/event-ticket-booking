@@ -6,6 +6,7 @@ const validSource = {
   PORT: '8080',
   DATABASE_URL: 'postgresql://user:pass@localhost:5432/db',
   CORS_ORIGIN: 'http://localhost:5173',
+  JWT_SECRET: 'a-test-secret-that-is-at-least-32-chars',
 };
 
 describe('loadEnv', () => {
@@ -15,6 +16,7 @@ describe('loadEnv', () => {
       PORT: 8080,
       DATABASE_URL: 'postgresql://user:pass@localhost:5432/db',
       CORS_ORIGIN: 'http://localhost:5173',
+      JWT_SECRET: 'a-test-secret-that-is-at-least-32-chars',
     });
   });
 
@@ -33,6 +35,8 @@ describe('loadEnv', () => {
     ['CORS_ORIGIN is not a URL', { CORS_ORIGIN: 'not-a-url' }, 'CORS_ORIGIN'],
     ['PORT is not a number', { PORT: 'abc' }, 'PORT'],
     ['NODE_ENV is unknown', { NODE_ENV: 'staging' }, 'NODE_ENV'],
+    ['JWT_SECRET is missing', { JWT_SECRET: undefined }, 'JWT_SECRET'],
+    ['JWT_SECRET is shorter than 32 characters', { JWT_SECRET: 'too-short' }, 'JWT_SECRET'],
   ])('throws an error naming the variable when %s', (_case, override, variable) => {
     expect(() => loadEnv({ ...validSource, ...override })).toThrow(
       new RegExp(`Invalid environment configuration[\\s\\S]*${variable}`),
