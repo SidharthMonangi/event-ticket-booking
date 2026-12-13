@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { server } from '../test/server';
-import { apiRequest } from './client';
+import { ApiError, apiRequest } from './client';
 
 describe('apiRequest', () => {
   it('sends a JSON body with the bearer token and returns the parsed response', async () => {
@@ -49,5 +49,59 @@ describe('apiRequest', () => {
     server.use(http.delete('/api/events/42', () => new HttpResponse(null, { status: 204 })));
 
     await expect(apiRequest('/api/events/42', { method: 'DELETE', token: 't' })).resolves.toBeUndefined();
+  });
+
+  it("throws an ApiError carrying the backend's status, code, message and field details", async () => {
+    server.use(
+      http.post('/api/auth/register', () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'VALIDATION_ERROR',
+              message: 'Invalid request body',
+              details: [{ path: 'email', message: 'Enter a valid email' }],
+            },
+          },
+          { status: 400 },
+        ),
+      ),
+    );
+
+    const error = await apiRequest('/api/auth/register', { method: 'POST', body: {} }).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      status: 400,
+      code: 'VALIDATION_ERROR',
+      message: 'Invalid request body',
+      details: [{ path: 'email', message: 'Enter a valid email' }],
+    });
+  });
+
+  it('throws a generic ApiError when the error response is not our JSON shape', async () => {
+    server.use(http.get('/api/events', () => new HttpResponse('Bad Gateway', { status: 502 })));
+
+    const error = await apiRequest('/api/events').catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      status: 502,
+      code: 'UNKNOWN_ERROR',
+      message: 'Something went wrong. Please try again.',
+      details: [],
+    });
+  });
+
+  it('throws a NETWORK_ERROR ApiError when the server cannot be reached', async () => {
+    server.use(http.get('/api/events', () => HttpResponse.error()));
+
+    const error = await apiRequest('/api/events').catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      status: 0,
+      code: 'NETWORK_ERROR',
+      message: 'Cannot reach the server. Check your connection and try again.',
+    });
   });
 });
