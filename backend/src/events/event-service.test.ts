@@ -122,4 +122,23 @@ describe('EventService.update', () => {
     await expect(attempt).rejects.toBeInstanceOf(NotFoundError);
     await expect(attempt).rejects.toThrow('Event not found');
   });
+
+  it('normalises the code and lets the event keep its own code in any letter case', async () => {
+    const { service, existing } = await setupWithJazzNight();
+
+    const updated = await service.update(existing.id, { ...jazzNightChanges, eventCode: ' jazz-2027 ' });
+
+    expect(updated.eventCode).toBe('JAZZ-2027');
+  });
+
+  it("rejects taking another event's code with ConflictError and changes nothing", async () => {
+    const { events, service, existing } = await setupWithJazzNight();
+    await service.create({ ...jazzNight, eventCode: 'ROCK-2027', name: 'Rock Night' });
+
+    const attempt = service.update(existing.id, { ...jazzNightChanges, eventCode: 'rock-2027' });
+
+    await expect(attempt).rejects.toBeInstanceOf(ConflictError);
+    await expect(attempt).rejects.toThrow('Event code is already in use');
+    expect((await events.findById(existing.id))?.eventCode).toBe('JAZZ-2027');
+  });
 });
