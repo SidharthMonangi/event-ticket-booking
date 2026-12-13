@@ -1,5 +1,8 @@
 import type { PrismaClient } from '../generated/prisma/client.js';
-import { isUniqueConstraintViolation } from '../shared/database/prisma-errors.js';
+import {
+  isForeignKeyViolation,
+  isUniqueConstraintViolation,
+} from '../shared/database/prisma-errors.js';
 import { ConflictError } from '../shared/errors.js';
 import type { Event, EventChanges, EventSearchCriteria, NewEvent } from './event.js';
 import type { EventRepository } from './event-repository.js';
@@ -52,7 +55,15 @@ export class PrismaEventRepository implements EventRepository {
   }
 
   async delete(id: string): Promise<void> {
-    await this.prisma.event.delete({ where: { id } });
+    try {
+      await this.prisma.event.delete({ where: { id } });
+    } catch (error) {
+      // bookings.event_id is ON DELETE RESTRICT: the database refuses, even mid-race with a booking.
+      if (isForeignKeyViolation(error)) {
+        throw new ConflictError('This event has bookings and cannot be deleted');
+      }
+      throw error;
+    }
   }
 
   /**
