@@ -2,7 +2,7 @@ import type { Response } from 'express';
 import type { ValidationIssue } from '../errors.js';
 
 /** Machine-readable error codes; clients branch on these, never on message text. */
-export type ErrorCode = 'VALIDATION_ERROR' | 'NOT_FOUND' | 'INTERNAL_ERROR';
+export type ErrorCode = 'VALIDATION_ERROR' | 'NOT_FOUND' | 'CONFLICT' | 'INTERNAL_ERROR';
 
 /** The single JSON error shape every failing API response uses. */
 export interface ErrorResponseBody {
