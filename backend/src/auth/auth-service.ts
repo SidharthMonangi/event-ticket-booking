@@ -17,7 +17,7 @@ export class AuthService {
   async register(input: RegisterInput): Promise<PublicUser> {
     const user = await this.users.create({
       name: input.name,
-      email: input.email,
+      email: input.email.toLowerCase(),
       passwordHash: await this.passwordHasher.hash(input.password),
       role: 'USER',
     });
