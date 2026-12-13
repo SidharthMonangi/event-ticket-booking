@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { parseBody } from '../shared/http/validate.js';
-import { registerSchema } from './auth-schemas.js';
-import type { AuthService, LoginInput } from './auth-service.js';
+import { loginSchema, registerSchema } from './auth-schemas.js';
+import type { AuthService } from './auth-service.js';
 
 /** HTTP adapter for auth: validates requests, calls the service, shapes responses. */
 export class AuthController {
@@ -14,7 +14,8 @@ export class AuthController {
   };
 
   login = async (req: Request, res: Response): Promise<void> => {
-    const { token, user } = await this.authService.login(req.body as LoginInput);
+    const input = parseBody(loginSchema, req.body);
+    const { token, user } = await this.authService.login(input);
     res.json({ token, user });
   };
 }

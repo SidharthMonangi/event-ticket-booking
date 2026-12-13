@@ -8,3 +8,12 @@ export const registerSchema = z.strictObject({
     .string({ error: 'Password is required' })
     .min(8, 'Password must be at least 8 characters'),
 });
+
+/**
+ * Only shape is checked at login, not the registration rules (email format, password length):
+ * a credential that breaks those rules simply fails to match, with the same 401 as any other.
+ */
+export const loginSchema = z.strictObject({
+  email: z.string({ error: 'Email is required' }).min(1, 'Email is required'),
+  password: z.string({ error: 'Password is required' }).min(1, 'Password is required'),
+});
