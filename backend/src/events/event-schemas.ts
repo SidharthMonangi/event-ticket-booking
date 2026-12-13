@@ -78,3 +78,11 @@ export const searchEventsSchema = z.strictObject({
     ({ from, to }) => from === undefined || to === undefined || from.getTime() <= to.getTime(),
     { path: ['from'], message: '"from" cannot be after "to"' },
   );
+
+/** Body of POST /api/events/:id/add-seats: how many seats to add (never a new total). */
+export const addSeatsSchema = z.strictObject({
+  seats: z
+    .int({ error: 'Seats must be a whole number' })
+    .min(1, 'Add at least 1 seat')
+    .max(MAX_INT32, 'Seats is too large'),
+});

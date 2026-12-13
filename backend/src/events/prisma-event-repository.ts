@@ -54,8 +54,12 @@ export class PrismaEventRepository implements EventRepository {
     return this.withUniqueEventCode(() => this.prisma.event.update({ where: { id }, data: changes }));
   }
 
-  async addSeats(_id: string, _seats: number): Promise<Event> {
-    throw new Error('Not implemented');
+  async addSeats(id: string, seats: number): Promise<Event> {
+    // seats_available = seats_available + n in SQL, so a concurrent booking's decrement is kept.
+    return this.prisma.event.update({
+      where: { id },
+      data: { seatsAvailable: { increment: seats } },
+    });
   }
 
   async delete(id: string): Promise<void> {

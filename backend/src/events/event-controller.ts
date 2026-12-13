@@ -1,6 +1,11 @@
 import type { Request, Response } from 'express';
 import { parseBody, parseQuery } from '../shared/http/validate.js';
-import { createEventSchema, searchEventsSchema, updateEventSchema } from './event-schemas.js';
+import {
+  addSeatsSchema,
+  createEventSchema,
+  searchEventsSchema,
+  updateEventSchema,
+} from './event-schemas.js';
 import type { EventService } from './event-service.js';
 
 /** HTTP adapter for events: validates requests, calls the service, shapes responses. */
@@ -16,6 +21,12 @@ export class EventController {
   update = async (req: Request, res: Response): Promise<void> => {
     const input = parseBody(updateEventSchema, req.body);
     const event = await this.eventService.update(String(req.params.id), input);
+    res.json({ event });
+  };
+
+  addSeats = async (req: Request, res: Response): Promise<void> => {
+    const { seats } = parseBody(addSeatsSchema, req.body);
+    const event = await this.eventService.addSeats(String(req.params.id), seats);
     res.json({ event });
   };
 

@@ -16,6 +16,7 @@ export function createEventRouter(eventService: EventService, tokenService: Toke
   router.post('/', requireRole('ADMIN'), controller.create);
   router.put('/:id', requireRole('ADMIN'), controller.update);
   router.delete('/:id', requireRole('ADMIN'), controller.delete);
+  router.post('/:id/add-seats', requireRole('ADMIN'), controller.addSeats);
 
   return router;
 }
