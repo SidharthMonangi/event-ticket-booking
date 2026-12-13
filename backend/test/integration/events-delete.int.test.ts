@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { bearerFor } from '../support/auth-tokens.js';
 import { buildTestApp } from '../support/build-test-app.js';
 import { resetDatabase, testPrisma } from '../support/database.js';
+import { createUser } from '../support/users.js';
 
 describe('DELETE /api/events/:id', () => {
   const app = buildTestApp();
@@ -62,6 +63,23 @@ describe('DELETE /api/events/:id', () => {
 
     expect(response.status).toBe(404);
     expect(response.body).toEqual({ error: { code: 'NOT_FOUND', message: 'Event not found' } });
+    expect(await testPrisma.event.count()).toBe(1);
+  });
+
+  it('responds 409 CONFLICT and keeps the event when it has bookings', async () => {
+    const { user } = await createUser();
+    await testPrisma.booking.create({
+      data: { userId: user.id, eventId, tickets: 2, totalPrice: 5000, bookedAt: new Date() },
+    });
+
+    const response = await request(app)
+      .delete(`/api/events/${eventId}`)
+      .set('Authorization', await bearerFor('ADMIN'));
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({
+      error: { code: 'CONFLICT', message: 'This event has bookings and cannot be deleted' },
+    });
     expect(await testPrisma.event.count()).toBe(1);
   });
 });
