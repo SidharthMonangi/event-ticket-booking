@@ -88,3 +88,29 @@ describe('EventService.listUpcoming', () => {
     expect(upcoming.map((event) => event.eventCode)).toEqual(['SOONER', 'LATER']);
   });
 });
+
+describe('EventService.update', () => {
+  const { seatsAvailable: _seats, ...jazzNightChanges } = jazzNight;
+
+  async function setupWithJazzNight() {
+    const context = setup();
+    const existing = await context.service.create(jazzNight);
+    return { ...context, existing };
+  }
+
+  it('replaces the editable fields and keeps the id and seats', async () => {
+    const { events, service, existing } = await setupWithJazzNight();
+    const changes = {
+      ...jazzNightChanges,
+      name: 'Jazz Night: Extended Set',
+      venue: 'Riverside Arena',
+      category: 'concert' as const,
+      ticketPrice: 3000,
+    };
+
+    const updated = await service.update(existing.id, changes);
+
+    expect(updated).toEqual({ ...changes, id: existing.id, seatsAvailable: 120 });
+    expect(events.all()).toEqual([updated]);
+  });
+});

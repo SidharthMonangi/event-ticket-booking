@@ -1,9 +1,10 @@
 import { systemClock, type Clock } from '../shared/clock.js';
 import { BusinessRuleError, ConflictError } from '../shared/errors.js';
-import type { Event, NewEvent } from './event.js';
+import type { Event, EventChanges, NewEvent } from './event.js';
 import type { EventRepository } from './event-repository.js';
 
 export type CreateEventInput = NewEvent;
+export type UpdateEventInput = EventChanges;
 
 export class EventService {
   constructor(
@@ -21,6 +22,10 @@ export class EventService {
       throw new ConflictError('Event code is already in use');
     }
     return this.events.create({ ...input, eventCode });
+  }
+
+  async update(_id: string, _input: UpdateEventInput): Promise<Event> {
+    throw new Error('Not implemented');
   }
 
   /** Events that have not started yet, soonest first; sold-out events are included. */

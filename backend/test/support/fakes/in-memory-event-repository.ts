@@ -1,10 +1,22 @@
 import { randomUUID } from 'node:crypto';
-import type { Event, NewEvent } from '../../../src/events/event.js';
+import type { Event, EventChanges, NewEvent } from '../../../src/events/event.js';
 import type { EventRepository } from '../../../src/events/event-repository.js';
 
 /** Test double for EventRepository: same contract, stored in a Map, no database. */
 export class InMemoryEventRepository implements EventRepository {
   private readonly eventsById = new Map<string, Event>();
+
+  async findById(id: string): Promise<Event | null> {
+    return this.eventsById.get(id) ?? null;
+  }
+
+  async update(id: string, changes: EventChanges): Promise<Event> {
+    const existing = this.eventsById.get(id);
+    if (!existing) throw new Error(`Fake has no event ${id}`);
+    const updated: Event = { ...existing, ...changes };
+    this.eventsById.set(id, updated);
+    return updated;
+  }
 
   async findByEventCode(eventCode: string): Promise<Event | null> {
     return [...this.eventsById.values()].find((event) => event.eventCode === eventCode) ?? null;

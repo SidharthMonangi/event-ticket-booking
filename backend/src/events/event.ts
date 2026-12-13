@@ -17,3 +17,6 @@ export interface Event {
 
 /** Fields an admin supplies to create an event; the store assigns the id. */
 export type NewEvent = Omit<Event, 'id'>;
+
+/** Fields an admin may replace on update. Seats change only through bookings and add-seats. */
+export type EventChanges = Omit<NewEvent, 'seatsAvailable'>;

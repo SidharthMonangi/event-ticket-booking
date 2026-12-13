@@ -1,12 +1,20 @@
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { isUniqueConstraintViolation } from '../shared/database/prisma-errors.js';
 import { ConflictError } from '../shared/errors.js';
-import type { Event, NewEvent } from './event.js';
+import type { Event, EventChanges, NewEvent } from './event.js';
 import type { EventRepository } from './event-repository.js';
 
 /** EventRepository backed by Postgres through Prisma. */
 export class PrismaEventRepository implements EventRepository {
   constructor(private readonly prisma: PrismaClient) {}
+
+  async findById(_id: string): Promise<Event | null> {
+    throw new Error('Not implemented');
+  }
+
+  async update(_id: string, _changes: EventChanges): Promise<Event> {
+    throw new Error('Not implemented');
+  }
 
   async findByEventCode(eventCode: string): Promise<Event | null> {
     return this.prisma.event.findUnique({ where: { eventCode } });
