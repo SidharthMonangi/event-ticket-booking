@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { InMemoryBookingRepository } from '../../test/support/fakes/in-memory-booking-repository.js';
 import { InMemoryEventRepository } from '../../test/support/fakes/in-memory-event-repository.js';
-import { BusinessRuleError, NotFoundError } from '../shared/errors.js';
+import { BusinessRuleError, ForbiddenError, NotFoundError } from '../shared/errors.js';
 import { BookingService } from './booking-service.js';
 
 const NOW = new Date('2027-01-01T12:00:00Z');
@@ -175,5 +175,16 @@ describe('BookingService.cancel', () => {
 
     await expect(attempt).rejects.toBeInstanceOf(NotFoundError);
     await expect(attempt).rejects.toThrow('Booking not found');
+  });
+
+  it("refuses someone else's booking with ForbiddenError and changes nothing", async () => {
+    const { bookings, service, booking, seatsLeft } = await setupWithBooking();
+
+    const attempt = service.cancel('someone-else', booking.id);
+
+    await expect(attempt).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(attempt).rejects.toThrow('You can only cancel your own bookings');
+    expect(bookings.all()).toEqual([booking]);
+    expect(await seatsLeft()).toBe(117);
   });
 });
