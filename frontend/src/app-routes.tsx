@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router';
 import { LoginPage } from './auth/login-page';
 import { RegisterPage } from './auth/register-page';
 import { RedirectIfSignedIn, RequireAdmin, RequireAuth } from './auth/route-guards';
+import { MyBookingsPage } from './bookings/my-bookings-page';
 import { AppShell } from './components/layout/app-shell';
 import { PageHeader } from './components/layout/page-header';
 import { EventsPage } from './events/events-page';
@@ -27,7 +28,7 @@ export const appRoutes: RouteObject[] = [
         element: <AppShell />,
         children: [
           { path: '/', element: <EventsPage /> },
-          { path: '/bookings', element: <PageHeader title="My bookings" /> },
+          { path: '/bookings', element: <MyBookingsPage /> },
           {
             element: <RequireAdmin />,
             children: [{ path: '/admin', element: <PageHeader title="Manage events" /> }],

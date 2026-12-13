@@ -9,9 +9,12 @@ import { server } from './test/server';
 import { signInAs } from './test/session';
 
 describe('app routes', () => {
-  // The events page at / loads its list; these tests are about routing, so give it an empty one.
+  // Pages load their data; these tests are about routing, so give each an empty list.
   beforeEach(() => {
-    server.use(http.get('/api/events', () => HttpResponse.json({ events: [] })));
+    server.use(
+      http.get('/api/events', () => HttpResponse.json({ events: [] })),
+      http.get('/api/bookings/me', () => HttpResponse.json({ bookings: [] })),
+    );
   });
 
   it('sends a signed-out visitor to the sign-in page', () => {
