@@ -141,4 +141,29 @@ describe('EventService.update', () => {
     await expect(attempt).rejects.toThrow('Event code is already in use');
     expect((await events.findById(existing.id))?.eventCode).toBe('JAZZ-2027');
   });
+
+  it.each([
+    ['in the past', '2026-12-31T12:00:00Z'],
+    ['exactly now', '2027-01-01T12:00:00Z'],
+  ])('rejects moving the date to %s with BusinessRuleError and changes nothing', async (_label, iso) => {
+    const { events, service, existing } = await setupWithJazzNight();
+
+    const attempt = service.update(existing.id, { ...jazzNightChanges, dateTime: new Date(iso) });
+
+    await expect(attempt).rejects.toBeInstanceOf(BusinessRuleError);
+    await expect(attempt).rejects.toThrow('Event date and time must be in the future');
+    expect(await events.findById(existing.id)).toEqual(existing);
+  });
+
+  it('allows other edits to an event that has already started when its date is unchanged', async () => {
+    const { events, service } = setup();
+    // Seeded directly: create would refuse a past date.
+    const started = await events.create({ ...jazzNight, dateTime: new Date('2026-12-31T20:00:00Z') });
+    const { id: _id, seatsAvailable: _s, ...startedChanges } = started;
+
+    const updated = await service.update(started.id, { ...startedChanges, venue: 'Corrected Venue' });
+
+    expect(updated.venue).toBe('Corrected Venue');
+    expect(updated.dateTime).toEqual(started.dateTime);
+  });
 });
