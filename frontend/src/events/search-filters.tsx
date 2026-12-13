@@ -46,19 +46,20 @@ export function SearchFilters() {
       onSubmit={search}
       role="search"
       aria-label="Search events"
-      className="mb-8 rounded-card border border-line bg-surface p-5 shadow-xs"
+      className="mb-8 rounded-card border border-line bg-surface p-4 shadow-xs sm:p-5"
     >
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Two fields per row even on phones, so the results start within the first screen. */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <TextField label="Name" placeholder="e.g. Jazz" {...bind('name')} />
         <TextField label="Venue" placeholder="e.g. Stadium" {...bind('venue')} />
-        <SelectField label="Category" options={CATEGORY_OPTIONS} {...bind('category')} />
-        <div className="grid grid-cols-2 gap-3">
+        <SelectField label="Category" options={CATEGORY_OPTIONS} className="col-span-2 sm:col-span-1" {...bind('category')} />
+        <div className="col-span-2 grid grid-cols-2 gap-3 sm:col-span-1">
           <TextField label="Min price ($)" type="number" min={0} step="0.01" inputMode="decimal" {...bind('minPrice')} />
           <TextField label="Max price ($)" type="number" min={0} step="0.01" inputMode="decimal" {...bind('maxPrice')} />
         </div>
         <TextField label="From" type="date" {...bind('from')} />
         <TextField label="To" type="date" {...bind('to')} />
-        <div className="flex items-end gap-2 sm:col-span-2">
+        <div className="col-span-2 flex items-end gap-2">
           <Button type="submit">Search</Button>
           {hasFilters(params) && (
             <Button variant="ghost" onClick={() => setParams(new URLSearchParams())}>
