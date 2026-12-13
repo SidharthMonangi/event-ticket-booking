@@ -1,25 +1,29 @@
 import type { NextFunction, Request, Response } from 'express';
-import { AuthenticationError, ConflictError, ValidationError } from '../errors.js';
-import { sendError } from './error-response.js';
+import { AuthenticationError, ConflictError, DomainError, ValidationError } from '../errors.js';
+import { sendError, type ErrorCode } from './error-response.js';
+
+type DomainErrorClass = abstract new (...args: never[]) => DomainError;
+
+/** Each domain error's HTTP status and code. Adding an error class means adding one row here. */
+const DOMAIN_ERROR_RESPONSES: ReadonlyArray<[DomainErrorClass, number, ErrorCode]> = [
+  [ValidationError, 400, 'VALIDATION_ERROR'],
+  [AuthenticationError, 401, 'UNAUTHORIZED'],
+  [ConflictError, 409, 'CONFLICT'],
+];
 
 /**
  * Maps errors to the API's JSON error shape. Must be registered last.
  * Express recognises error middleware by its four parameters, so `_next` stays even though unused.
  */
 export function errorHandler(error: unknown, _req: Request, res: Response, _next: NextFunction): void {
-  if (error instanceof ValidationError) {
-    sendError(res, 400, 'VALIDATION_ERROR', error.message, error.details);
-    return;
-  }
-
-  if (error instanceof AuthenticationError) {
-    sendError(res, 401, 'UNAUTHORIZED', error.message);
-    return;
-  }
-
-  if (error instanceof ConflictError) {
-    sendError(res, 409, 'CONFLICT', error.message);
-    return;
+  if (error instanceof DomainError) {
+    const mapping = DOMAIN_ERROR_RESPONSES.find(([errorClass]) => error instanceof errorClass);
+    if (mapping) {
+      const [, status, code] = mapping;
+      const details = error instanceof ValidationError ? error.details : undefined;
+      sendError(res, status, code, error.message, details);
+      return;
+    }
   }
 
   if (isMalformedJsonError(error)) {
