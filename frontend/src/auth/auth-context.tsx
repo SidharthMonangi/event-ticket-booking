@@ -23,10 +23,10 @@ interface AuthState {
   logout(): void;
 }
 
-const STORAGE_KEY = 'event-booking.session';
+export const SESSION_KEY = 'event-booking.session';
 
 function loadSession(): Session | null {
-  const raw = localStorage.getItem(STORAGE_KEY);
+  const raw = localStorage.getItem(SESSION_KEY);
   return raw ? (JSON.parse(raw) as Session) : null;
 }
 
@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       method: 'POST',
       body: { email, password },
     });
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    localStorage.setItem(SESSION_KEY, JSON.stringify(next));
     setSession(next);
   };
 
