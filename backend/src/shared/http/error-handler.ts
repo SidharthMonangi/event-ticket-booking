@@ -5,6 +5,7 @@ import {
   ConflictError,
   DomainError,
   ForbiddenError,
+  NotFoundError,
   ValidationError,
 } from '../errors.js';
 import { sendError, type ErrorCode } from './error-response.js';
@@ -16,6 +17,7 @@ const DOMAIN_ERROR_RESPONSES: ReadonlyArray<[DomainErrorClass, number, ErrorCode
   [ValidationError, 400, 'VALIDATION_ERROR'],
   [AuthenticationError, 401, 'UNAUTHORIZED'],
   [ForbiddenError, 403, 'FORBIDDEN'],
+  [NotFoundError, 404, 'NOT_FOUND'],
   [ConflictError, 409, 'CONFLICT'],
   [BusinessRuleError, 422, 'BUSINESS_RULE_VIOLATION'],
 ];
