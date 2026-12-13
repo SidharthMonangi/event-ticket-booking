@@ -9,6 +9,9 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
     env: testEnv,
+    globalSetup: ['test/support/global-setup.ts'],
+    // Integration tests share one database and truncate it, so test files run one at a time.
+    fileParallelism: false,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
