@@ -1,0 +1,30 @@
+import { z } from 'zod';
+import { EVENT_CATEGORIES } from './event.js';
+
+/** Postgres INTEGER is 32-bit; larger values must be rejected here, not by the database. */
+const MAX_INT32 = 2_147_483_647;
+
+/** Strict: unknown fields such as `id` are rejected rather than silently ignored. */
+export const createEventSchema = z.strictObject({
+  eventCode: z
+    .string({ error: 'Event code is required' })
+    .trim()
+    .regex(/^[A-Za-z0-9-]{3,20}$/, 'Event code must be 3-20 letters, digits or hyphens'),
+  name: z.string({ error: 'Name is required' }).trim().min(1, 'Name is required'),
+  venue: z.string({ error: 'Venue is required' }).trim().min(1, 'Venue is required'),
+  category: z.enum(EVENT_CATEGORIES, {
+    error: `Category must be one of: ${EVENT_CATEGORIES.join(', ')}`,
+  }),
+  // An explicit offset (Z or +hh:mm) is required so the instant is unambiguous: UTC end to end.
+  dateTime: z.iso
+    .datetime({ offset: true, error: 'Date and time must be ISO 8601 with a time zone offset' })
+    .transform((value) => new Date(value)),
+  ticketPrice: z
+    .int({ error: 'Ticket price must be a whole number of cents' })
+    .min(0, 'Ticket price cannot be negative')
+    .max(MAX_INT32, 'Ticket price is too large'),
+  seatsAvailable: z
+    .int({ error: 'Seats available must be a whole number' })
+    .min(1, 'Seats available must be at least 1')
+    .max(MAX_INT32, 'Seats available is too large'),
+});
