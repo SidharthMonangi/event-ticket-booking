@@ -6,7 +6,7 @@ export type CreateEventInput = NewEvent;
 export class EventService {
   constructor(private readonly events: EventRepository) {}
 
-  async create(_input: CreateEventInput): Promise<Event> {
-    throw new Error('Not implemented');
+  async create(input: CreateEventInput): Promise<Event> {
+    return this.events.create(input);
   }
 }
