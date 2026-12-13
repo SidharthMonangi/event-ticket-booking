@@ -36,4 +36,13 @@ describe('AuthService.register', () => {
     const [stored] = users.all();
     expect(stored?.passwordHash).toBe('hashed:correct-horse');
   });
+
+  it('stores and returns the email in lowercase', async () => {
+    const { users, service } = setup();
+
+    const user = await service.register({ ...registration, email: 'Asha.Rao@Example.COM' });
+
+    expect(user.email).toBe('asha.rao@example.com');
+    expect(users.all()[0]?.email).toBe('asha.rao@example.com');
+  });
 });
