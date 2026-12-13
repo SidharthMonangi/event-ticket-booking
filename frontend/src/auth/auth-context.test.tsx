@@ -3,21 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { server } from '../test/server';
+import { tokenExpiringAt, userNamed } from '../test/session';
 import { AuthProvider, SESSION_KEY, useAuth } from './auth-context';
 
-const alice = {
-  id: 'u1',
-  name: 'Alice',
-  email: 'alice@example.com',
-  role: 'USER' as const,
-  createdAt: '2026-12-01T10:00:00.000Z',
-};
-
-/** A JWT-shaped token whose payload expires at `exp` (seconds). The signature is never checked here. */
-function tokenExpiringAt(exp: number): string {
-  const encode = (value: object) => btoa(JSON.stringify(value)).replace(/=+$/, '');
-  return `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: alice.id, role: 'USER', exp })}.signature`;
-}
+const alice = userNamed('Alice');
 
 const validToken = tokenExpiringAt(Math.floor(Date.now() / 1000) + 3600);
 

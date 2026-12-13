@@ -1,27 +1,26 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from './auth-context';
 
-/**
- * Layout route for pages that need a signed-in user. A signed-out visitor goes to /login, and
- * the path they asked for travels along as state so login can send them back to it.
- * These guards only shape the UI: the API enforces the same rules on every request.
+/*
+ * Layout routes that gate pages. They only shape the UI: the API enforces the same rules on
+ * every request.
  */
+
+/** Pages that need a signed-in user. */
 export function RequireAuth() {
   const { user } = useAuth();
-  const location = useLocation();
-  if (!user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
-  }
-  return <Outlet />;
+  return user ? <Outlet /> : <RedirectToLogin />;
 }
 
-/** Layout route for admin pages; nest it inside RequireAuth. Non-admins go back to the events page. */
+/** Admin pages. A signed-in non-admin goes back to the events page. */
 export function RequireAdmin() {
   const { user } = useAuth();
+  if (!user) return <RedirectToLogin />;
+  return user.role === 'ADMIN' ? <Outlet /> : <Navigate to="/" replace />;
+}
+
+/** Sends the visitor to /login, carrying the path they asked for so login can return them to it. */
+function RedirectToLogin() {
   const location = useLocation();
-  if (!user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
-  }
-  if (user.role !== 'ADMIN') return <Navigate to="/" replace />;
-  return <Outlet />;
+  return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
 }
