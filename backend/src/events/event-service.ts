@@ -39,6 +39,7 @@ export class EventService {
   }
 
   async delete(id: string): Promise<void> {
+    if (!(await this.events.findById(id))) throw new NotFoundError('Event not found');
     await this.events.delete(id);
   }
 
