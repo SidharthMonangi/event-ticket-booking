@@ -7,6 +7,6 @@ export class EventService {
   constructor(private readonly events: EventRepository) {}
 
   async create(input: CreateEventInput): Promise<Event> {
-    return this.events.create(input);
+    return this.events.create({ ...input, eventCode: input.eventCode.trim().toUpperCase() });
   }
 }
