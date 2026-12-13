@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { ConflictError, ValidationError } from '../errors.js';
+import { AuthenticationError, ConflictError, ValidationError } from '../errors.js';
 import { sendError } from './error-response.js';
 
 /**
@@ -9,6 +9,11 @@ import { sendError } from './error-response.js';
 export function errorHandler(error: unknown, _req: Request, res: Response, _next: NextFunction): void {
   if (error instanceof ValidationError) {
     sendError(res, 400, 'VALIDATION_ERROR', error.message, error.details);
+    return;
+  }
+
+  if (error instanceof AuthenticationError) {
+    sendError(res, 401, 'UNAUTHORIZED', error.message);
     return;
   }
 
