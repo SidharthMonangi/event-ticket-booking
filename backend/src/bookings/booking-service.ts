@@ -19,7 +19,16 @@ export class BookingService {
     if (event.dateTime.getTime() <= now.getTime()) {
       throw new BusinessRuleError('This event has already started');
     }
+    if (tickets > event.seatsAvailable) {
+      throw new BusinessRuleError(notEnoughSeatsMessage(event.seatsAvailable));
+    }
 
+    // These checks give clear errors; bookSeats re-checks atomically, so a race cannot oversell.
     return this.bookings.bookSeats({ userId, eventId, tickets, bookedAt: now });
   }
+}
+
+function notEnoughSeatsMessage(seatsLeft: number): string {
+  if (seatsLeft === 0) return 'This event is sold out';
+  return seatsLeft === 1 ? 'Only 1 seat is available' : `Only ${seatsLeft} seats are available`;
 }
